@@ -1,20 +1,16 @@
 # Seamline Studio
 
-> Seamline Studio designs and hand-builds websites for small businesses in Belper, Duffield, Ambergate and across Derbyshire, UK. Tagline: "Websites, made to measure." No templates and no website builders.
+> Seamline Studio designs and hand-builds websites for small businesses anywhere in the world. Based in Derbyshire, England, working by email, phone and video call. Tagline: "Websites, made to measure." No templates and no website builders.
 
 ## Services and prices
-- Simple website: £280, one-off. One-page, mobile-friendly site with the business's photos, menu or services, opening hours, contact details and map; a booking button for systems such as Fresha or Booksy; one round of changes.
-- Hosting & care: £20 per month, or £200 per year (two months free). Includes a .co.uk domain name registered in the client's name, hosting and security, free email forwarding (for example hello@yourbusiness.co.uk), and small text and photo updates.
-- Larger sites, more pages or extras: quoted on request.
+- One-page website: £195 ($295 in the USA), paid once. One-page, mobile-friendly site with the business's photos, menu or services, opening hours, contact details and map; a booking button for systems such as Fresha or Booksy; one round of changes.
+- Larger sites (guide prices, UK / USA): each extra page about £45 / $65, online shop £250 / $395, blog £60 / $95, logo design £95 / $145.
+- Hosting & care: £12 per month or £120 per year; $15 or $150 in the USA (two months free on yearly). Includes a domain name registered in the client's name, hosting and security, free email forwarding (for example hello@yourbusiness.co.uk), and small text and photo updates.
+- Payment: by card through Stripe, after the final price is confirmed.
 - Free homepage mock-up before you commit.
 
 ## Web design for small businesses
 A page explaining what a small business website needs, what it costs and how the process works: https://seamlinestudios.co.uk/web-design-for-small-businesses
-
-## Current offer (until 30 November 2026)
-- Simple website £250 instead of £280.
-- Hosting & care £15 a month or £150 a year instead of £20 / £200, locked in for as long as the customer stays.
-- For new customers who get in touch by 23:59 on 30 November 2026. Details: https://seamlinestudios.co.uk/offer
 
 ## Process
 1. Brief: a conversation about the business and what the site needs to do.

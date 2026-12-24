@@ -14,6 +14,29 @@
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The November offer has ended
+[[redirects]]
+  from = "/offer"
+  to = "/#pricing"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/offer.html"
+  to = "/#pricing"
+  status = 302
+  force = true
+
 # Case study pages are served without ".html"
 [[redirects]]
   from = "/work/anthonys-little-harbour"
@@ -40,10 +63,6 @@
   to = "/work/one-to-one.html"
   status = 200
 
-[[redirects]]
-  from = "/offer"
-  to = "/offer.html"
-  status = 200
 
 [[redirects]]
   from = "/web-design-for-small-businesses"
