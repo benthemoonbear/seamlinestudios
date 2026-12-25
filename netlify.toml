@@ -96,3 +96,8 @@
   from = "/privacy"
   to = "/privacy.html"
   status = 200
+
+[[redirects]]
+  from = "/seo-explained"
+  to = "/seo-explained.html"
+  status = 200

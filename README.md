@@ -29,4 +29,5 @@ The projects are written straight into `index.html`, so search engines and AI to
 - `favicon.*`, `apple-touch-icon.png`, `icon-*.png`, `site.webmanifest` – browser and home-screen icons
 - `og-image.jpg` – the preview image shown when the link is shared
 - `llms.txt` – a plain summary of the business for AI search tools
+- `seo-explained.html`, `found.css`, `found.js` – the SEO demo, on its own page
 - `404.html` – the page-not-found page
