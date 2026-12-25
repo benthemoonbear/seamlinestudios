@@ -24,17 +24,30 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# One address for the site: the Netlify copies send people (and Google) to the real one
+[[redirects]]
+  from = "https://seamlinestudios.netlify.app/*"
+  to = "https://seamlinestudios.co.uk/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://seamlinestudio.netlify.app/*"
+  to = "https://seamlinestudios.co.uk/:splat"
+  status = 301
+  force = true
+
 # The November offer has ended
 [[redirects]]
   from = "/offer"
   to = "/#pricing"
-  status = 302
+  status = 301
   force = true
 
 [[redirects]]
   from = "/offer.html"
   to = "/#pricing"
-  status = 302
+  status = 301
   force = true
 
 # Case study pages are served without ".html"
@@ -67,4 +80,19 @@
 [[redirects]]
   from = "/web-design-for-small-businesses"
   to = "/web-design-for-small-businesses.html"
+  status = 200
+
+[[redirects]]
+  from = "/website-redesign"
+  to = "/website-redesign.html"
+  status = 200
+
+[[redirects]]
+  from = "/websites-for-photographers"
+  to = "/websites-for-photographers.html"
+  status = 200
+
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
   status = 200

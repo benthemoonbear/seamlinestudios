@@ -7,10 +7,14 @@
 - Larger sites (guide prices, UK / USA): each extra page about £45 / $65, online shop £250 / $395, blog £60 / $95, logo design £95 / $145.
 - Hosting & care: £12 per month or £120 per year; $15 or $150 in the USA (two months free on yearly). Includes a domain name registered in the client's name, hosting and security, free email forwarding (for example hello@yourbusiness.co.uk), and small text and photo updates.
 - Payment: by card through Stripe, after the final price is confirmed.
-- Free homepage mock-up before you commit.
+- Free homepage mock-up before you pay anything. Clients work directly with Ben Haywood, who designs and builds every site.
 
 ## Web design for small businesses
 A page explaining what a small business website needs, what it costs and how the process works: https://seamlinestudios.co.uk/web-design-for-small-businesses
+
+## More services
+- Website redesign: https://seamlinestudios.co.uk/website-redesign
+- Websites for photographers and filmmakers: https://seamlinestudios.co.uk/websites-for-photographers
 
 ## Process
 1. Brief: a conversation about the business and what the site needs to do.
@@ -19,7 +23,7 @@ A page explaining what a small business website needs, what it costs and how the
 4. Launch: live on the client's own domain, with easy ways to keep it up to date.
 
 ## Recent work
-- Zen Visuals (https://zenvisuals.co.uk): full redesign for a wedding and commercial photography and film studio in Derbyshire. Case study: https://seamlinestudios.co.uk/work/zen-visuals
+- Zen Visuals (https://zenvisuals.co.uk): full redesign of the wedding and commercial photography and film studio Ben also runs in Derbyshire (in-house project). Case study: https://seamlinestudios.co.uk/work/zen-visuals
 - Derwent Fire Compliance (https://derwentfirecompliance.co.uk): new site for a chartered fire risk assessor in Belper. Case study: https://seamlinestudios.co.uk/work/derwent-fire-compliance
 - Anthony's Little Harbour Series (https://anthonyslittleharbourseries.co.uk, case study: https://seamlinestudios.co.uk/work/anthonys-little-harbour): redesign for Anthony Goode's children's picture books, using the books' illustrations, with a basket, UK post or Matlock collection, order emails and payment by bank transfer, plus a trade enquiry form (launching soon).
 

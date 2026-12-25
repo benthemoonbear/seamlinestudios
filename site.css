@@ -379,7 +379,7 @@ footer.foot{padding-bottom:110px}
   @keyframes focus{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 }
 /* ---------- Three phones ---------- */
-#phones{padding-bottom:clamp(90px,10vw,130px)}
+
 .fan{display:flex;justify-content:center;align-items:flex-start;margin-top:clamp(44px,5vw,72px);padding-inline:20px}
 .fan img{display:block;width:clamp(150px,21vw,290px);height:auto;border-radius:clamp(20px,2.4vw,34px);box-shadow:0 0 0 7px #111317,0 34px 60px -30px rgba(10,15,30,.6);will-change:transform}
 .fan img:nth-child(2){position:relative;z-index:2;margin-inline:clamp(-46px,-1vw,24px)}
@@ -423,3 +423,39 @@ footer.foot{padding-bottom:110px}
 #enquiry :is(input,select,textarea):focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 26%,transparent)}
 .invite-in h3{max-width:11em;margin-inline:auto;text-wrap:balance}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fan img{box-shadow:0 0 0 6px #2B2E3A,0 34px 60px -30px #000}}
+/* ---------- Tighter rhythm: less scrolling, same air around each section ---------- */
+section{padding-block:clamp(60px,7.4vw,100px)}
+#work{padding-bottom:0}
+.lede b{font-weight:700}
+.direct-line{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
+.fit-go{margin:14px 0 0;color:var(--muted);font-size:.95rem}.fit-go a{color:var(--fg);font-weight:600;text-underline-offset:5px}
+@media (min-width:861px){
+  .phones-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:center}
+  #phones{padding-bottom:clamp(60px,7vw,96px)}.phones-grid .fan{margin-top:0;padding-inline:0 20px}.phones-grid .fan img{width:clamp(150px,16vw,235px)}
+}
+@media (max-width:860px){.phones-grid{padding-inline:0}.phones-grid>div:first-child{padding-inline:20px}#phones{padding-bottom:70px}}
+/* ---------- Pricing: what it costs, what you get ---------- */
+.b-year{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:0;padding-top:16px;border-top:1px solid var(--line);font-size:1rem}.b-year b{font-weight:700}
+.gets h4{margin:0 0 12px;font-size:1.02rem;font-weight:600}.gets .ticks{margin:0}
+/* ---------- Meet Ben ---------- */
+.about-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.about-card>img~.mono{display:none}
+.about-card>img~.who{position:relative;z-index:1;margin-top:auto}.about-card:has(>img)::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(8,9,16,.82))}
+.about-copy h2{margin-bottom:0}
+/* ---------- Enquiry ---------- */
+#enquiry label small{font-weight:400;color:var(--muted)}
+.carry{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:20px 0 0;padding:14px 16px;border-radius:12px;background:var(--accent-tint)}
+.carry[hidden]{display:none}.carry b{font-size:.95rem}.carry p{margin:4px 0 0;font-size:.97rem;line-height:1.5}
+.carry button{flex:none;min-height:44px;margin:-8px -6px 0 0;padding:0 6px;border:0;background:none;color:inherit;font:600 .92rem/1 var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.err{margin:8px 0 0;font-size:.93rem;font-weight:500;color:#B3261E}#enquiry [aria-invalid=true]{border-color:#B3261E}
+.privacy{margin:18px 0 0;font-size:.93rem;line-height:1.55;color:var(--muted)}.privacy a{color:var(--fg)}
+.sent{padding:clamp(26px,4vw,44px);border-radius:26px;border:1px solid var(--line);background:var(--surface);outline:none}
+.sent h3{margin:0;font-size:clamp(1.5rem,2.6vw,2rem);letter-spacing:-.03em;line-height:1.15}.sent ol{margin:20px 0;padding-left:22px;line-height:1.6}.sent li+li{margin-top:8px}.sent p{margin:0}.sent a{color:var(--fg);font-weight:600}
+.foot-links{display:flex;flex-wrap:wrap;gap:2px 26px;margin:18px 0 22px}.foot-links a{display:inline-flex;align-items:center;min-height:44px;padding:0;color:var(--fg);font-size:.97rem;font-weight:500;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--fg) 30%,transparent)}
+.foot-links a::after{display:none}
+@media (max-width:720px){.has-menu .foot-links a,.foot-links a:not(.cta){display:inline-flex!important}}
+@media (prefers-color-scheme:dark){.err{color:#FF9C92}#enquiry [aria-invalid=true]{border-color:#FF9C92}}
+#enquiry .f::after{display:none}
+.plan.care{align-self:start}
+#enquiry,#sent{scroll-margin-top:84px}
+@media (max-width:430px){.hero .ctas{gap:10px;flex-wrap:nowrap}.hero .ctas .btn{padding-inline:17px;font-size:.92rem;white-space:nowrap}}
+@media (max-width:340px){.hero .ctas{flex-wrap:wrap}}

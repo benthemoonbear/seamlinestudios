@@ -61,7 +61,9 @@
   cloths.forEach(function (b, i) { b.addEventListener('click', function () { pick(b); }); b.addEventListener('keydown', function (e) { var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); var t = cloths[(i + d + cloths.length) % cloths.length]; pick(t); t.focus(); }); });
   addEventListener('resize', size); size(); wear();
   // a mock-up request carries the name they tried on
-  $$('[data-mockup]').forEach(function (a) { a.addEventListener('click', function () { var m = $('#f-msg'), v = nameIn.value.trim(); if (m && v && !m.value) m.value = 'Business name: ' + v; }); });
+  // the name and colour someone tries on go into their mock-up request
+  window.SLpreview = function () { var v = nameIn.value.trim(), c = site.dataset.cloth, CL = { forest: 'forest green', navy: 'navy pinstripe', rust: 'rust', silk: 'blue and violet' }, o = [];
+    if (v) o.push('Business name: ' + v); if (v || c !== 'silk') o.push('Colour: ' + CL[c]); return o.length ? o.join(' · ') : undefined; };
   if (go) {
     demo = gs.timeline({ delay: 1.6, onUpdate: size }).to(fit, { v: 40, duration: 1.1, ease: 'power3.inOut' }).to(fit, { v: 100, duration: 1.1, ease: 'power3.inOut' }, '+=.35');
     gs.from('.fit-tape', { scaleX: 0, transformOrigin: '0 50%', duration: 1.2, delay: 0.7, ease: 'power3.out' });
@@ -210,14 +212,17 @@
       var p = PR(), pg = +range.value, t = p.landing + (pg - 1) * p.page; ['shop', 'blog', 'logo'].forEach(function (k) { if (st[k]) t += p[k]; });
       out.textContent = pg === 1 ? 'One page' : pg + ' pages'; range.setAttribute('aria-valuetext', out.textContent); range.style.setProperty('--f', (pg - 1) / 11 * 100 + '%');
       adds.forEach(function (b) { var k = b.dataset.add; if (k !== 'book') $('span', b).textContent = '+' + fmt(p[k]); });
-      paint(fmt(t), first); clearTimeout(lt); if (!first) lt = setTimeout(function () { live.textContent = fmt(t); }, 500); return t;
+      $('#b-year').textContent = fmt(t + p.yr); paint(fmt(t), first); clearTimeout(lt); if (!first) lt = setTimeout(function () { live.textContent = fmt(t) + ', or ' + fmt(t + p.yr) + ' in the first year with hosting'; }, 500); return t;
     };
-    range.addEventListener('input', function () { calc(); });
-    adds.forEach(function (b) { b.addEventListener('click', function () { var k = b.dataset.add; st[k] = !st[k]; b.setAttribute('aria-pressed', !!st[k]); calc(); }); });
+    var used = false, use = function () { if (!used) { used = true; if (window.slTrack) slTrack('calculator_used'); } };
+    range.addEventListener('input', function () { use(); calc(); });
+    adds.forEach(function (b) { b.addEventListener('click', function () { use(); var k = b.dataset.add; st[k] = !st[k]; b.setAttribute('aria-pressed', !!st[k]); calc(); }); });
     addEventListener('sl-region', function () { calc(); });
     $('#b-send').addEventListener('click', function () {
-      var ex = adds.filter(function (b) { return st[b.dataset.add]; }).map(function (b) { return $('b', b).textContent; }), note = 'Price builder: ' + fmt(calc()) + ' (' + out.textContent.toLowerCase() + (ex.length ? ', ' + ex.join(', ').toLowerCase() : '') + ')';
-      helper().then(function () { SeamlineAssistant.lead(note.replace('Price builder: ', ''), note, 'A new website'); }).catch(function () { $('#f-msg').value = note; $('#contact').scrollIntoView(); });
+      var ex = adds.filter(function (b) { return st[b.dataset.add]; }).map(function (b) { return $('b', b).textContent.toLowerCase(); }), t = calc();
+      SLform('website', 'Price: ' + fmt(t) + ' (' + out.textContent.toLowerCase() + (ex.length ? ', ' + ex.join(', ') : '') + '). First year with yearly hosting: ' + fmt(t + PR().yr) + '.');
+      if (window.slTrack) slTrack('quote_request');
+      $('#contact').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); setTimeout(function () { $('#f-name').focus({ preventScroll: true }); }, calm ? 0 : 900);
     });
     calc(true);
   }

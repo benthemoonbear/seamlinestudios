@@ -154,8 +154,13 @@
     put(g);
   }
 
+  // starting something new retires every leftover option, so an old conversation can't answer a new one
+  function fresh() { turn++; log.querySelectorAll('.sa-chips,.sa-tools').forEach(function (x) { x.remove(); }); }
+  function count(n) { if (window.slTrack) slTrack(n); }
+
   /* quote */
   function startQuote(pre) {
+    fresh();
     pre = pre && !pre.type && !pre.pages ? {} : pre || {}; var t = T(); flow = { name: 'quote', type: pre.type, pages: pre.pages || 0, x: {} };
     if (flow.pages) return think(400, askExtras);
     if (flow.type) return think(400, askPages);
@@ -185,7 +190,7 @@
     return { rows: rows, total: rows.reduce(function (s, r) { return s + r[1]; }, 0) };
   }
   function showQuote() {
-    var t = T(), p = P(), q = quote(flow), unsure = flow.type === 'unsure'; flow = null;
+    count('quote_request'); var t = T(), p = P(), q = quote(flow), unsure = flow.type === 'unsure'; flow = null;
     var c = el('sa-card', '<h4>' + t.est + '</h4><dl>' + q.rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + (r[1] ? money(r[1]) : t.incl) + '</dd>'; }).join('') + '</dl><div class="sa-total"><span>' + t.total + '</span><strong>' + money(q.total) + '</strong></div><p>' + t.hostLine(money(p.mo), money(p.yr)) + ' ' + (unsure ? t.unsureNote + ' ' : '') + t.estNote + '</p>');
     put(c); if (foreign) translate(c, foreign);
     var note = 'Instant quote: ' + money(q.total) + ' (' + q.rows.map(function (r) { return r[0] + ' ' + (r[1] ? money(r[1]) : t.incl); }).join(', ') + ')';
@@ -193,7 +198,7 @@
   }
 
   /* message to Ben, through the site's own Netlify form */
-  function startLead(note, kind) { flow = { name: 'lead', step: 'name', note: note || '', kind: kind || 'Not sure yet' }; think(400, function () { bot(T().name); input.focus(); }); }
+  function startLead(note, kind) { fresh(); var k = kind || 'Not sure yet'; flow = { name: 'lead', step: 'name', note: note || '', kind: kind || 'Not sure yet' }; think(400, function () { bot(T().name); if (window.SLform) chips([[T().form, function (b) { b.closest('.sa-chips').remove(); flow = null; close(true); SLform(k, note || ''); var c = document.getElementById('contact'); c.scrollIntoView(); setTimeout(function () { document.getElementById('f-name').focus({ preventScroll: true }); }, 350); }]]); input.focus(); }); }
   function leadStep(v) {
     var t = T(), f = flow;
     if (f.step === 'name') { f.who = v.replace(/^(my name is|i'?m|it'?s|me llamo|soy)\s+/i, '').slice(0, 80); f.step = 'email'; return think(350, function () { bot(t.email(esc(f.who.split(' ')[0]))); }); }
@@ -212,7 +217,7 @@
   function sendLead(f) {
     var t = T(); flow = null; turn++; var d = put(el('sa-m sa-bot', t.sending));
     var body = new URLSearchParams({ 'form-name': 'enquiry', name: f.who, email: f.email, project: f.kind, message: f.msg + '\n\n(Sent from the website assistant, prices shown in ' + (region() === 'us' ? 'USD' : 'GBP') + ')', company: '' });
-    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() }).then(function (r) { if (!r.ok) throw 0; d.remove(); bot(t.sent); next(['process', 'work']); })
+    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() }).then(function (r) { if (!r.ok) throw 0; d.remove(); count('enquiry_sent'); bot(t.sent); next(['process', 'work']); })
       .catch(function () { d.remove(); bot(t.fail + ' <a href="mailto:ben@seamlinestudios.co.uk?subject=' + encodeURIComponent('Website enquiry from ' + f.who) + '&amp;body=' + encodeURIComponent(f.msg) + '">' + t.mail + '</a>'); });
   }
 
@@ -221,9 +226,9 @@
     var m = v.match(/(?:https?:\/\/)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/\S*)?/i); if (!m || /@/.test(v)) return null;
     try { var u = new URL(/^https?:/i.test(m[0]) ? m[0] : 'https://' + m[0]); return u.href; } catch (e) { return null; }
   }
-  function startCheck() { flow = { name: 'check' }; think(400, function () { bot(T().url); input.focus(); }); }
+  function startCheck() { fresh(); flow = { name: 'check' }; think(400, function () { bot(T().url); input.focus(); }); }
   function check(url) {
-    var t = T(), host = new URL(url).hostname; flow = null;
+    var t = T(), host = new URL(url).hostname; flow = null; count('website_check');
     function manual() { bot(t.manual); chips([[t.tBen, function (b) { pick(b, function () { startLead('Please take a look at my current website: ' + url, 'A redesign'); }); }, 'cta']]); }
     if (!D.pagespeedKey) return think(500, manual);
     turn++; var d = put(el('sa-m sa-bot', t.checking)), ab = new AbortController(), to = setTimeout(function () { ab.abort(); }, 60000);
@@ -295,7 +300,7 @@
     if (!started) { started = true; home(); }
     setTimeout(function () { (matchMedia('(pointer:fine)').matches ? input : closeB).focus({ preventScroll: true }); }, 260);
   }
-  function close() { root.classList.remove('is-open'); launch.setAttribute('aria-expanded', 'false'); setTimeout(function () { launch.focus({ preventScroll: true }); }, 280); }
+  function close(quiet) { root.classList.remove('is-open'); launch.setAttribute('aria-expanded', 'false'); if (quiet !== true) setTimeout(function () { launch.focus({ preventScroll: true }); }, 280); }
   launch.onclick = open; closeB.onclick = close;
   panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   input.oninput = function () { if (lang === 'en' && !flow && modelAllowed()) loadModel(); sendB.disabled = !input.value.trim(); };

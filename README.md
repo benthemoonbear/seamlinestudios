@@ -1,6 +1,6 @@
 # Seamline Studio
 
-The website for Seamline Studio: websites, made to measure.
+The website for [Seamline Studio](https://seamlinestudios.co.uk): websites, made to measure.
 
 A single hand-written page (`index.html`) with no build step and nothing to install.
 
