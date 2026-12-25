@@ -21,6 +21,23 @@
   }
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
 
+  /* ---------- the menu on small screens ---------- */
+  var menu = $('#menu'), menuB = $('.menu-b');
+  if (menu && menu.showModal) {
+    document.documentElement.classList.add('has-menu');
+    var shut = function () { if (menu.open) menu.close(); };
+    menuB.onclick = function () {
+      menu.showModal(); document.documentElement.classList.add('menu-open');
+      if (go) { gs.fromTo(menu, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.55, ease: 'expo.out', clearProps: 'clipPath' });
+        gs.fromTo($$('li a, .menu-end > *', menu), { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out', stagger: 0.045, delay: 0.08, clearProps: 'transform,opacity' }); }
+    };
+    $('.menu-x').onclick = shut;
+    menu.addEventListener('close', function () { document.documentElement.classList.remove('menu-open'); });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) shut(); });
+    $('.menu-ask').onclick = function () { shut(); helper().then(function () { SeamlineAssistant.open(); }).catch(function () { $('#contact').scrollIntoView(); }); };
+    matchMedia('(min-width:721px)').addEventListener('change', function (e) { if (e.matches) shut(); });
+  }
+
   /* ---------- the fitting ---------- */
   var site = $('.fit-site'), room = $('.fit-room'), grip = $('.fit-grip'), nameIn = $('#fit-name'), tape = $('.fit-tape'), cloths = $$('.fit-cloth button');
   var fit = { v: 100 }, MINW = 250, touched = false, demo;
@@ -114,13 +131,13 @@
   });
 
   jobs.push(function () {
-  /* ---------- phones: marquee that leans into the scroll ---------- */
-  var mq = $('.marquee'), mi = $('.marquee-in');
-  if (go) {
-    var c2 = mi.cloneNode(true), c3 = mi.cloneNode(true); [c2, c3].forEach(function (c) { c.setAttribute('aria-hidden', 'true'); $$('img', c).forEach(function (m) { m.alt = ''; }); mq.appendChild(c); }); mq.classList.add('on'); mq.removeAttribute('tabindex');
-    var roll = gs.to($$('.marquee-in'), { xPercent: -100, duration: 38, ease: 'none', repeat: -1, paused: true });
-    ST.create({ trigger: mq, start: 'top bottom', end: 'bottom top', onToggle: function (s) { roll.paused(!s.isActive); }, onUpdate: function (s) { gs.to(roll, { timeScale: 1 + Math.min(5, Math.abs(s.getVelocity()) / 500), duration: 0.3, overwrite: true, onComplete: function () { gs.to(roll, { timeScale: hold ? 0 : 1, duration: 1.2, overwrite: true }); } }); } });
-    var hold = false; mq.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse') return; hold = true; gs.to(roll, { timeScale: 0, duration: 0.6, overwrite: true }); }); mq.addEventListener('pointerleave', function () { hold = false; gs.to(roll, { timeScale: 1, duration: 0.6, overwrite: true }); });
+  /* ---------- phones: three, opening like a hand of cards ---------- */
+  var fan = $$('.fan img');
+  if (go && fan.length === 3) {
+    gs.timeline({ scrollTrigger: { trigger: '.fan', start: 'top 88%', end: 'top 28%', scrub: 0.8 }, defaults: { ease: 'power2.out' } })
+      .fromTo(fan[1], { yPercent: 16, scale: 0.9 }, { yPercent: 0, scale: 1 }, 0)
+      .fromTo(fan[0], { xPercent: 78, yPercent: 14, rotation: 0, scale: 0.86 }, { xPercent: 0, yPercent: 0, rotation: -7, scale: 1 }, 0)
+      .fromTo(fan[2], { xPercent: -78, yPercent: 14, rotation: 0, scale: 0.86 }, { xPercent: 0, yPercent: 0, rotation: 7, scale: 1 }, 0);
   }
   });
 

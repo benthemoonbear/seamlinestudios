@@ -303,12 +303,15 @@
   log.addEventListener('click', function (e) { if (e.target.closest('a[data-close]')) close(); });
   document.addEventListener('click', function (e) { var a = e.target.closest('[data-assistant]'); if (!a) return; e.preventDefault(); open(); if (a.dataset.assistant === 'quote') { me(T().tQuote); startQuote(); } if (a.dataset.assistant === 'check') { me(T().tCheck); startCheck(); } });
   if (innerWidth > 820) setTimeout(function nudge() {
-    var fd = document.getElementById('found'), fb = fd && fd.getBoundingClientRect(); if (fb && fb.top < innerHeight && fb.bottom > 0) return setTimeout(nudge, 8000);
+    var busy = ['found', 'pricing'].some(function (id) { var e = document.getElementById(id), b = e && e.getBoundingClientRect(); return b && b.top < innerHeight && b.bottom > 0; }); if (busy) return setTimeout(nudge, 8000);
+    var pr = document.getElementById('pricing'); if (pr && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { var o = $('.sa-nudge'); if (o && es[0].isIntersecting) o.remove(); }).observe(pr);
     try { if (sessionStorage.getItem('sa-seen')) return; sessionStorage.setItem('sa-seen', 1); } catch (e) { return; }
     var ct = document.getElementById('contact'); if (started || (ct && ct.getBoundingClientRect().top < innerHeight)) return; var n = el('sa-nudge'), a = document.createElement('button'), x = document.createElement('button'); a.type = x.type = 'button'; a.textContent = T().nudge; x.textContent = '×'; x.setAttribute('aria-label', T().close);
     addEventListener('scroll', function () { if (ct && ct.getBoundingClientRect().top < innerHeight) n.remove(); }, { passive: true });
     a.onclick = function () { open(); me(T().tQuote); startQuote(); }; x.onclick = function () { n.remove(); }; n.append(a, x); root.appendChild(n); setTimeout(function () { n.remove(); }, 12000);
   }, 20000);
   labels();
+  // on phones the button steps aside while you read down, and comes back when you scroll up
+  var lastY = scrollY; addEventListener('scroll', function () { var y = scrollY, d = y - lastY; if (Math.abs(d) < 8) return; root.classList.toggle('tuck', d > 0 && y > 300); lastY = y; }, { passive: true });
   window.SeamlineAssistant = { open: open, lead: function (say, note, kind) { open(); me(say); startLead(note, kind); }, decide: decide, setLang: function (l) { lang = l; labels(); } };
 })();
