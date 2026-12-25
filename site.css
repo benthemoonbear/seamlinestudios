@@ -402,3 +402,4 @@ section{padding-block:clamp(60px,7.4vw,100px)}
 .ring:focus-visible{outline:none}.ring:focus-visible .ring-name a{outline:2px solid var(--accent);outline-offset:6px;border-radius:4px}
 footer.foot #footLogo{max-width:560px}
 main,footer.foot{overflow-x:clip}
+header.over.away,header.over.away.scrolled{background:rgba(13,30,72,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}

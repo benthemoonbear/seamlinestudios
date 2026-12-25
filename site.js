@@ -132,7 +132,7 @@
     ST.create({ trigger: cuts, start: 'top 125%', once: true, onEnter: function () { fetchTo(1); } });
     ST.create({ trigger: cuts, start: 'top 45%', once: true, onEnter: function () { if (want < 0) ask(0); } });
     ST.create({ trigger: cuts, start: 'bottom bottom-=60', end: 'max', onToggle: function (st) { nav.classList.toggle('gone', !!st.isActive); } });
-    var over = function (st) { head.classList.toggle('over', !!st.isActive); }; head.style.setProperty('--hf', '#F5F6FF');
+    var over = function (st) { head.classList.toggle('over', !!st.isActive); }; var away = function (st) { head.classList.toggle('away', !!st.isActive); }; ST.create({ trigger: stage.closest('section'), start: 'bottom bottom-=2', end: 'bottom top', onToggle: away, onRefresh: away }); head.style.setProperty('--hf', '#F5F6FF');
     ST.create({ trigger: cuts, start: 'top 60px', end: 'bottom 50px', onToggle: over, onRefresh: over });
   }
   });
