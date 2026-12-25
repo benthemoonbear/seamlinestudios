@@ -142,46 +142,47 @@
   /* ---------- phones: a 3D ring to drag, swipe or click ---------- */
   var ring = $('#ring'), pods = $$('.ring figure');
   if (ring && gs) {
-    var rs = $('.ring-stage'), N5 = pods.length, st5 = { p: 0 }, goal = 0, X = 0, Z = 0, turn = null, auto = !calm, seen = false, held = false, wait = null, front = -1;
-    var nameA = $('.ring-name a'), pauseB = $('.ring-pause'), say = document.createElement('span'); say.className = 'ring-say'; say.setAttribute('role', 'status'); ring.appendChild(say);
+    var rs = $('.ring-stage'), N5 = pods.length, st5 = { p: 0, r: 1 }, soft5 = 9, LIFT = 104, goal = 0, X = 0, Z = 0, turn = null, auto = !calm, seen = false, held = false, wait = null, front = -1;
+    var nameA = $('.ring-name a'), say = document.createElement('span'); say.className = 'ring-say'; say.setAttribute('role', 'status'); ring.appendChild(say);
     ring.classList.add('on'); $('.ring-bar').hidden = false;
     var mod = function (n) { return ((n % N5) + N5) % N5; };
     var draw = function () {
       pods.forEach(function (f, k) {
         var a = (k - st5.p) / N5 * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), back = (1 - c) / 2;
-        f.style.transform = 'translate3d(' + (sn * X).toFixed(1) + 'px,' + (-back * 26).toFixed(1) + 'px,' + ((c - 1) * Z).toFixed(1) + 'px) rotateY(' + (sn * 46).toFixed(2) + 'deg)';
-        f.style.zIndex = Math.round(c * 50) + 60; f.style.setProperty('--veil', (Math.pow(back, 0.8) * 0.82).toFixed(3));
+        f.style.transform = 'translate3d(' + (sn * X).toFixed(1) + 'px,' + (-back * LIFT).toFixed(1) + 'px,' + ((c - 1) * Z).toFixed(1) + 'px) rotateX(-7deg) rotateY(' + (sn * 46).toFixed(2) + 'deg)';
+        f.style.zIndex = Math.round(c * 50) + 60; 
+        // depth of field: phones soften and fade as they turn to the back, and sharpen as they come round
+        var bl = Math.round((Math.pow(Math.max(0, back - 0.06), 1.15) * soft5 + (1 - st5.r) * 14) * 2) / 2; if (f._b !== bl) { f._b = bl; f.style.filter = bl ? 'blur(' + bl + 'px)' : 'none'; }
+        f.style.opacity = (Math.max(0.14, 1 - Math.pow(back, 0.85) * 0.92) * st5.r).toFixed(3);
       });
       var k = mod(Math.round(st5.p)); if (k === front) return; front = k;
       pods.forEach(function (f, n) { if (n === k) f.removeAttribute('aria-hidden'); else f.setAttribute('aria-hidden', 'true'); });
       nameA.textContent = $('figcaption', pods[k]).textContent; nameA.href = pods[k].dataset.href;
       if (go) gs.fromTo(nameA, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out', overwrite: true });
     };
-    var fit5 = function () { var w = ring.clientWidth, small = w < 700; X = Math.min(w * (small ? 0.44 : 0.33), 430); Z = small ? 250 : 380; draw(); };
+    var fit5 = function () { var w = ring.clientWidth, small = w < 700; X = Math.min(w * (small ? 0.44 : 0.33), 430); Z = small ? 250 : 380; soft5 = small ? 6 : 9; LIFT = small ? 64 : 104; draw(); };
     var turnTo = function (g, d) { goal = g; if (turn) turn.kill(); if (calm) { st5.p = g; return draw(); } turn = gs.to(st5, { p: g, duration: d || 1, ease: 'power3.out', onUpdate: draw }); };
     var tick = function () { clearTimeout(wait); if (auto && seen && !held) wait = setTimeout(function () { turnTo(Math.round(goal) + 1, 1.5); tick(); }, 3400); };
-    var showPause = function () { pauseB.classList.toggle('off', !auto); pauseB.setAttribute('aria-label', auto ? 'Pause the carousel' : 'Play the carousel'); tick(); };
-    var step = function (n) { auto = false; showPause(); turnTo(Math.round(goal) + n); setTimeout(function () { say.textContent = nameA.textContent; }, 700); };
-    $('.ring-prev').onclick = function () { step(-1); }; $('.ring-next').onclick = function () { step(1); }; pauseB.onclick = function () { auto = !auto; showPause(); }; if (calm) pauseB.hidden = true;
-    ring.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); });
+    var step = function (n) { auto = false; tick(); turnTo(Math.round(goal) + n); setTimeout(function () { say.textContent = nameA.textContent; }, 700); };
+    ring.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else return; e.preventDefault(); });
     ring.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { held = true; tick(); } }); ring.addEventListener('pointerleave', function () { held = false; tick(); });
     ring.addEventListener('focusin', function () { held = true; tick(); }); ring.addEventListener('focusout', function () { held = false; tick(); });
     // drag: follows the finger, then settles on the nearest phone
     var x0 = null, p0, vx, lx, lt5, moved;
     rs.addEventListener('pointerdown', function (e) { if (e.button) return; x0 = lx = e.clientX; p0 = st5.p; vx = moved = 0; lt5 = e.timeStamp; if (turn) turn.kill(); clearTimeout(wait); });
-    addEventListener('pointermove', function (e) { if (x0 === null) return; var d = e.clientX - x0; if (!moved && Math.abs(d) < 5) return; if (!moved) { moved = 1; auto = false; showPause(); rs.classList.add('drag'); try { rs.setPointerCapture(e.pointerId); } catch (x) {} } vx = (e.clientX - lx) / Math.max(1, e.timeStamp - lt5); lx = e.clientX; lt5 = e.timeStamp; st5.p = p0 - d / (X * 0.95); draw(); });
+    addEventListener('pointermove', function (e) { if (x0 === null) return; var d = e.clientX - x0; if (!moved && Math.abs(d) < 5) return; if (!moved) { moved = 1; auto = false; tick(); rs.classList.add('drag'); try { rs.setPointerCapture(e.pointerId); } catch (x) {} } vx = (e.clientX - lx) / Math.max(1, e.timeStamp - lt5); lx = e.clientX; lt5 = e.timeStamp; st5.p = p0 - d / (X * 0.95); draw(); });
     var drop = function (e) {
       if (x0 === null) return; x0 = null; rs.classList.remove('drag');
       if (moved) return turnTo(Math.round(st5.p - clamp(vx, -2, 2) * 0.55), 0.9);
       if (e.type === 'pointercancel') return turnTo(Math.round(goal));
       var f = document.elementsFromPoint(e.clientX, e.clientY).map(function (n) { return n.closest('.ring figure'); }).filter(Boolean)[0], k = pods.indexOf(f); if (k < 0) return turnTo(Math.round(goal));
-      var d = mod(k - Math.round(goal)); if (d > N5 / 2) d -= N5; if (d) step(d); else turnTo(Math.round(goal));
+      var d = mod(k - Math.round(goal)); if (d > N5 / 2) d -= N5; if (d) step(d); else { auto = false; tick(); turnTo(Math.round(goal)); } // tapping the front phone stops it turning
     };
     addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
     addEventListener('resize', fit5); fit5();
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; tick(); }, { threshold: 0.35 }).observe(ring);
     // it spins into place the first time you reach it
-    if (go) { st5.p = -2; draw(); ST.create({ trigger: ring, start: 'top 72%', once: true, onEnter: function () { turnTo(0, 2); } }); }
+    if (go) { st5.p = -2; st5.r = 0; draw(); ST.create({ trigger: ring, start: 'top 72%', once: true, onEnter: function () { gs.to(st5, { r: 1, duration: 1.3, ease: 'power2.out' }); turnTo(0, 2.2); } }); }
   }
   });
 

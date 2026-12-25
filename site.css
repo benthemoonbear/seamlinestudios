@@ -448,25 +448,20 @@ section{padding-block:clamp(60px,7.4vw,100px)}
 .cuts.on .panel-shot{will-change:auto}.cuts.on .panel-shot>span{isolation:isolate}
 /* ---------- Five phones: a 3D ring ---------- */
 #phones{padding-bottom:clamp(56px,6vw,84px)}
-.ring{--pw:clamp(200px,18.5vw,252px);position:relative;margin-top:clamp(30px,3.6vw,48px)}
+.ring{--tilt:-7deg;--pw:clamp(200px,18.5vw,252px);position:relative;margin-top:clamp(54px,6vw,86px)}
 .ring figure{margin:0}.ring img{display:block;width:100%;height:auto;border-radius:32px;box-shadow:0 0 0 6px #111317;-webkit-user-drag:none;user-select:none}
 .ring figcaption{margin-top:16px;text-align:center;font-weight:500}
 /* without scripts: a simple row to swipe */
 .ring:not(.on) .ring-stage{display:flex;gap:24px;padding:8px 20px;overflow-x:auto}.ring:not(.on) figure{flex:0 0 var(--pw)}
-.ring.on .ring-stage{position:relative;height:calc(var(--pw)*2.164 + 34px);perspective:1500px;perspective-origin:50% 42%;touch-action:pan-y;cursor:grab;user-select:none}
+.ring.on .ring-stage{position:relative;height:calc(var(--pw)*2.164 + 34px);transform:rotate(var(--tilt));perspective:1500px;perspective-origin:50% 42%;touch-action:pan-y;cursor:grab;user-select:none}
 .ring.on .ring-stage.drag{cursor:grabbing}
-.ring.on figure{position:absolute;left:50%;top:14px;width:var(--pw);margin-left:calc(var(--pw)/-2);will-change:transform;backface-visibility:hidden}
+.ring.on figure{position:absolute;left:50%;top:14px;width:var(--pw);margin-left:calc(var(--pw)/-2);will-change:transform,opacity;backface-visibility:hidden}
 .ring.on figure::before{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:-26px;height:46px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,20,60,.34),transparent)}
-.ring.on figure::after{content:"";position:absolute;inset:-7px;border-radius:38px;background:var(--bg);opacity:var(--veil,0);pointer-events:none}
 .ring.on figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
-.ring-bar{position:relative;display:flex;justify-content:center;align-items:center;gap:10px;margin-top:26px;padding:0 20px 0 78px}.ring-bar[hidden]{display:none}
-.ring-bar button{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1.5px solid color-mix(in srgb,var(--fg) 24%,transparent);border-radius:50%;background:var(--surface);color:var(--fg);cursor:pointer;transition:background .25s,color .25s,border-color .25s}
-.ring-bar button[hidden]{display:none}
-@media (hover:hover){.ring-bar button:hover{background:var(--fg);color:var(--bg);border-color:var(--fg)}}
-.ring-bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.ring-name{width:min(270px,48vw);margin:0;text-align:center;font-weight:600;font-size:1.1rem;line-height:1.3;min-height:48px;display:grid;place-items:center}
+.ring-bar{position:relative;display:flex;justify-content:center;margin-top:34px;padding-inline:20px}.ring-bar[hidden]{display:none}
+.ring-name{margin:0;text-align:center;font-weight:600;font-size:1.1rem;line-height:1.3;min-height:48px;display:grid;place-items:center}
 .ring-name a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:color-mix(in srgb,var(--fg) 28%,transparent)}
-.ring-pause .pl{display:none}.ring-pause.off .pl{display:block;fill:currentColor}.ring-pause.off .pa{display:none}
 .ring-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (max-width:700px){.ring{--pw:min(52vw,214px)}.ring img{border-radius:26px;box-shadow:0 0 0 5px #111317}.ring.on figure::after{inset:-6px;border-radius:31px}.ring-bar{gap:8px;padding-left:20px}.ring-name{width:auto;flex:1;font-size:1.02rem}}
+@media (max-width:700px){.ring{--pw:min(52vw,214px)}.ring img{border-radius:26px;box-shadow:0 0 0 5px #111317}.ring{--tilt:-5deg}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ring img{box-shadow:0 0 0 6px #2B2E3A}:root:not([data-theme="light"]) .ring.on figure::before{opacity:0}}
+.ring:focus-visible{outline:none}.ring:focus-visible .ring-name a{outline:2px solid var(--accent);outline-offset:6px;border-radius:4px}
