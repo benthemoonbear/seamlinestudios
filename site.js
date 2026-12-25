@@ -73,7 +73,7 @@
   // each section sets itself up in its own turn, so the page stays responsive
   var jobs = [];
   jobs.push(function () {
-  /* ---------- work: one slow camera move carries you from each project to the next ---------- */
+  /* ---------- work: each project's name arrives first, then its site comes into focus behind it ---------- */
   var cuts = $('#cuts'), panels = $$('.panel', cuts);
   if (go && cuts.classList.contains('on')) {
     var stage = $('.cuts-stage'), N = panels.length, head = $('#topbar');
@@ -82,9 +82,9 @@
       var s = $('.panel-shot', p), m = $('.panel-shot img', p), h = $('h3', p);
       // the title rises word by word; screen readers still get it as one line
       var t = h.textContent; h.setAttribute('aria-label', t); h.innerHTML = t.split(' ').map(function (w) { return '<span class="mk" aria-hidden="true"><span>' + w + '</span></span>'; }).join(' ');
-      return { p: p, shot: s, img: m, words: $$('.mk > span', h), rest: $$(s ? '.panel-copy > :not(h3)' : '.invite-in > :not(h3)', p), inn: $('.panel-in, .invite-in', p) };
+      return { p: p, shot: s, img: m, words: $$('.mk > span', h), h: h, chars: s && $$('.mk > span', h).reduce(function (all, w) { var t = w.textContent; w.innerHTML = t.split('').map(function (c) { return '<i class="ch">' + c + '</i>'; }).join(''); return all.concat($$('.ch', w)); }, []), rest: $$(s ? '.panel-copy > :not(h3)' : '.invite-in > :not(h3)', p), inn: $('.panel-in, .invite-in', p) };
     });
-    var shade = add('shade', stage);
+    
     var fetchTo = function (k) { set.forEach(function (s, n) { var m = s.img; if (n <= k && m && m.dataset.u) { if (m.dataset.s) m.srcset = m.dataset.s; m.src = m.dataset.u; delete m.dataset.u; m.loading = 'eager'; } }); };
     var nav = document.createElement('div'); nav.className = 'cuts-nav'; nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'Go to a project');
     panels.forEach(function (p, k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = p.dataset.name; b.onclick = function () { scrollTo({ top: cuts.getBoundingClientRect().top + scrollY + (k + 0.3) / N * (cuts.offsetHeight - innerHeight), behavior: 'smooth' }); }; nav.appendChild(b); });
@@ -92,34 +92,40 @@
 
     var cur = -1, want = -1, tl = null;
     var mark = function (k) { tabs.forEach(function (b, n) { if (n === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); };
-    // where a screenshot sits when it fills the screen, measured from its resting place
-    var full = function (s) { var w = s.shot.offsetWidth, h = s.shot.offsetHeight, x = 0, y = 0, e = s.shot; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
-      return { scale: Math.min(Math.max(innerWidth / w, stage.offsetHeight / h) * 1.04, innerWidth < 821 ? 1.7 : 2.3), x: innerWidth / 2 - x - w / 2, y: stage.offsetHeight / 2 - y - h / 2 }; };
+    // where the project's name sits while it's set large across the picture, measured from its resting place
+    var spot = function (e) { var x = 0, y = 0; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; };
+    var large = function (s, small) {
+      var a = spot(s.shot), b = spot(s.h), w = Math.max.apply(0, $$('.mk', s.h).map(function (m) { return spot(m)[0] - b[0] + m.offsetWidth; })), h = s.h.offsetHeight, W = s.shot.offsetWidth, H = s.shot.offsetHeight, z = Math.min(W * 0.84 / w, H * 0.62 / h, small ? 1.35 : 1.75);
+      return { scale: z, x: a[0] + (W - w * z) / 2 - b[0], y: a[1] + (H - h * z) / 2 - b[1] };
+    };
     var settle = function (k) { // no animation: just show project k
       if (tl) { tl.kill(); tl = null; }
-      set.forEach(function (s, n) { gs.set(s.p, { autoAlpha: n === k ? 1 : 0, scale: 1 }); gs.set([].concat(s.words, s.rest), { clearProps: 'transform,opacity' }); if (s.shot) { gs.set(s.shot, { clearProps: 'transform' }); } gs.set(s.inn, { opacity: 1, scale: 1 }); });
-      gs.set(shade, { opacity: 0 }); gs.set(nav, { opacity: 1 }); cur = k;
+      set.forEach(function (s, n) { gs.set(s.p, { autoAlpha: n === k ? 1 : 0, scale: 1 }); gs.set([].concat(s.words, s.rest), { clearProps: 'transform,opacity,filter' }); if (s.shot) { gs.set([s.shot, s.h], { clearProps: 'transform' }); gs.set(s.img, { clearProps: 'filter', scale: 1 }); gs.set(s.chars, { clearProps: 'transform,opacity,filter' }); } gs.set(s.inn, { opacity: 1, scale: 1 }); });
+      gs.set(nav, { opacity: 1 }); cur = k;
     };
     var play = function (k) {
-      var from = set[cur], s = set[k], small = innerWidth < 821, t0 = from ? 0.4 : 0, txt = t0 + (s.shot ? 1.35 : 0.3); fetchTo(k + 1); cur = k; mark(k);
+      var from = set[cur], s = set[k], small = innerWidth < 821, t0 = from ? 0.35 : 0, txt = t0 + (s.shot ? 1.45 : 0.25); fetchTo(k + 1); cur = k; mark(k);
       set.forEach(function (o) { if (o !== from && o !== s) gs.set(o.p, { autoAlpha: 0 }); o.p.style.zIndex = o === s ? 2 : 1; });
-      tl = gs.timeline({ onComplete: function () { tl = null; if (from) { gs.set(from.p, { autoAlpha: 0 }); gs.set(from.inn, { opacity: 1, scale: 1 }); } if (want !== cur) play(want); } });
-      tl.to(nav, { opacity: 0, duration: 0.3 }, 0).to(shade, { opacity: s.shot ? 1 : 0, duration: 0.5 }, t0);
-      // the camera moves on through the last project then the next one comes up in its place
-      if (from) tl.to(from.inn, { scale: 1.06, opacity: 0, duration: 0.5, ease: 'sine.inOut' }, 0).fromTo(s.p, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7, ease: 'sine.inOut' }, 0.4).set(s.inn, { opacity: 1 }, 0);
-      else tl.set(s.p, { autoAlpha: 1 }, 0).fromTo(s.inn, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'sine.inOut' }, 0);
-      if (s.shot) { // one long move, from filling the screen to its place on the page
-        var f = full(s), side = k % 2 ? -1 : 1;
-        tl.fromTo(s.shot, { transformPerspective: 1600, x: f.x, y: f.y, scale: f.scale * 1.12 }, { x: 0, y: 0, scale: 1, duration: 2, ease: 'power3.inOut' }, t0);
-        tl.fromTo(s.shot, { rotationY: 0 }, { rotationY: side * (small ? 3 : 6), duration: 1.05, ease: 'sine.inOut' }, t0).to(s.shot, { rotationY: 0, duration: 1, ease: 'sine.inOut' }, t0 + 1.05);
-      } else tl.fromTo(s.inn, { scale: 1.12 }, { scale: 1, duration: 1.9, ease: 'expo.out' }, t0);
-      tl.fromTo(s.words, { yPercent: 110 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08 }, txt);
-      tl.fromTo(s.rest, { opacity: 0, y: 24 }, { opacity: function (i, e) { return e.classList.contains('type') ? 0.85 : 1; }, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1 }, txt + 0.2);
-      tl.to(shade, { opacity: 0, duration: 0.6 }, t0 + 1.05).to(nav, { opacity: 1, duration: 0.5 }, txt + 0.5);
+      tl = gs.timeline({ onComplete: function () { tl = null; if (from) { gs.set(from.p, { autoAlpha: 0 }); gs.set(from.inn, { opacity: 1 }); if (from.img) gs.set(from.img, { clearProps: 'filter' }); } if (s.img) gs.set(s.img, { clearProps: 'filter' }); if (want !== cur) play(want); } });
+      // the last project softens and fades where it stands
+      if (from) { tl.to(from.inn, { opacity: 0, duration: 0.45, ease: 'sine.inOut' }, 0); if (from.img) tl.to(from.img, { filter: 'blur(' + (small ? 8 : 14) + 'px) brightness(.8)', duration: 0.45, ease: 'sine.in' }, 0); }
+      if (from) tl.fromTo(s.p, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'sine.inOut' }, 0.2).set(s.inn, { opacity: 1 }, 0);
+      else tl.set(s.p, { autoAlpha: 1 }, 0).fromTo(s.inn, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
+      if (s.shot) {
+        var f = large(s, small), soft = small ? 12 : 22;
+        // the picture waits, out of focus, in its own frame
+        tl.fromTo(s.shot, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'sine.out' }, t0);
+        tl.fromTo(s.img, { filter: 'blur(' + soft + 'px) brightness(.5)', scale: 1.1, transformOrigin: '50% 12%' }, { filter: 'blur(0px) brightness(1)', scale: 1, duration: 1.15, ease: 'sine.inOut' }, t0 + 0.8);
+        // its name is set across it, letter by letter, then moves to its place as the picture sharpens
+        tl.set(s.h, { transformOrigin: '0 0', x: f.x, y: f.y, scale: f.scale }, 0);
+        tl.fromTo(s.chars, small ? { opacity: 0, yPercent: 35 } : { opacity: 0, yPercent: 30, filter: 'blur(10px)' }, small ? { opacity: 1, yPercent: 0, duration: 0.6, ease: 'power3.out', stagger: { amount: 0.35 } } : { opacity: 1, yPercent: 0, filter: 'blur(0px)', duration: 0.7, ease: 'power3.out', stagger: { amount: 0.4 } }, t0 + 0.1);
+        tl.to(s.h, { x: 0, y: 0, scale: 1, duration: 1, ease: 'power3.inOut' }, t0 + 0.95);
+      } else tl.fromTo(s.words, { opacity: 0, yPercent: 30, filter: 'blur(' + (small ? 6 : 12) + 'px)' }, { opacity: 1, yPercent: 0, filter: 'blur(0px)', duration: 0.95, ease: 'power3.out', stagger: 0.1 }, t0 + 0.1);
+      tl.fromTo(s.rest, { opacity: 0, y: 18 }, { opacity: function (i, e) { return e.classList.contains('type') ? 0.85 : 1; }, y: 0, duration: 0.75, ease: 'power3.out', stagger: 0.09 }, txt);
     };
     // scrolling chooses the project; the reveal then plays at its own pace, and hurries if you move on
     var ask = function (k, quiet) { if (k === want) return; want = k; if (quiet) { fetchTo(k + 1); settle(k); mark(k); return; } if (tl) tl.timeScale(2.6); else play(k); };
-    set.forEach(function (s, n) { gs.set(s.p, { autoAlpha: n ? 0 : 1 }); }); gs.set(set[0].inn, { opacity: 0 }); gs.set(nav, { opacity: 0 });
+    set.forEach(function (s, n) { gs.set(s.p, { autoAlpha: n ? 0 : 1 }); }); gs.set(set[0].inn, { opacity: 0 });
     var reach = 1, learn = function () { set.forEach(function (s) { s.len = s.shot ? Math.max(0, s.shot.clientWidth * 1800 / 960 - s.shot.clientHeight) : 0; }); }; learn();
     var at = function (st) { var u = clamp(st.progress * N, 0, N - 0.001), k = Math.floor(u); return [k, u - k]; };
     var pan = set.map(function (s) { return s.img && gs.quickTo(s.img, 'y', { duration: 0.7, ease: 'power3' }); });
@@ -133,14 +139,14 @@
   });
 
   jobs.push(function () {
-  /* ---------- phones: three, opening like a hand of cards ---------- */
-  var fan = $$('.fan img');
-  if (go && fan.length === 3) {
-    gs.timeline({ scrollTrigger: { trigger: '.fan', start: 'top 88%', end: 'top 28%', scrub: 0.8 }, defaults: { ease: 'power2.out' } })
-      .fromTo(fan[1], { yPercent: 16, scale: 0.9 }, { yPercent: 0, scale: 1 }, 0)
-      .fromTo(fan[0], { xPercent: 78, yPercent: 14, rotation: 0, scale: 0.86 }, { xPercent: 0, yPercent: 0, rotation: -7, scale: 1 }, 0)
-      .fromTo(fan[2], { xPercent: -78, yPercent: 14, rotation: 0, scale: 0.86 }, { xPercent: 0, yPercent: 0, rotation: 7, scale: 1 }, 0);
-  }
+  /* ---------- phones: five, opening like a hand of cards; on small screens they're a row to swipe ---------- */
+  var fan = $$('.fan figure'), hand = $('.fan');
+  var wide = matchMedia('(min-width:861px)'); var tab = function () { if (wide.matches) hand.removeAttribute('tabindex'); else hand.tabIndex = 0; }; tab(); wide.addEventListener('change', tab);
+  if (go) gs.matchMedia().add('(min-width:861px)', function () {
+    var t = gs.timeline({ scrollTrigger: { trigger: '.fan', start: 'top 90%', end: 'top 34%', scrub: 0.8 }, defaults: { ease: 'power2.out' } });
+    fan.forEach(function (f, k) { var d = k - 2, m = Math.abs(d); t.fromTo(f, { xPercent: -d * 84, yPercent: 10, rotation: 0, scale: 0.88 }, { xPercent: 0, yPercent: 0, rotation: d * 4.5, y: m * m * 13, scale: 1 }, 0); });
+    t.fromTo('.fan figcaption', { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' }, 0.4);
+  });
   });
 
   jobs.push(function () {
