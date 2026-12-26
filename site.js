@@ -192,47 +192,21 @@ addEventListener('scroll', bar, { passive: true }); bar();
       var RH = function () { return innerWidth * 402 / 960; }, room = function () { return innerHeight - 64 - aft.offsetHeight - Math.max(22, Math.min(56, innerHeight * 0.04)); }, back = function () { return Math.min(0.8, (room() - innerHeight * 0.07) / RH()); };
       gs.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: grow, start: 'top 30%', end: 'bottom bottom', scrub: LAG, invalidateOnRefresh: true } })
         .fromTo(ah, { y: 0 }, { y: function () { return -innerHeight * 0.5; }, duration: 0.5 }, 0.22).to(ah, { opacity: 0, duration: 0.22 }, 0.34)
-        .fromTo('.reel', { scale: 0.43, y: function () { return innerHeight * 0.05; }, borderRadius: 40 }, { scale: 1, y: 0, borderRadius: 0, duration: 0.55, ease: 'power1.inOut' }, 0.2)
+        .fromTo('.reel', { scale: 0.62, y: function () { return ah.offsetTop + ah.offsetHeight + innerHeight * 0.045 + RH() * 0.31 - innerHeight / 2; }, borderRadius: 40 }, { scale: 1, y: 0, borderRadius: 0, duration: 0.55, ease: 'power1.inOut' }, 0.2)
         .to('.reel', { scale: back, y: function () { return 64 + room() / 2 - innerHeight / 2; }, borderRadius: 30, duration: 0.3, ease: 'power1.inOut' }, 0.9).fromTo(aft, { autoAlpha: 0, y: 70 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'power1.out' }, 1.02).to({}, { duration: 0.1 }, 1.22);
     }
     if (!phone) gs.fromTo('.ads-h h2', { '--c': 0 }, { '--c': 1, ease: 'power1.out', scrollTrigger: { trigger: '.ads-h', start: 'top 95%', end: 'top 45%', scrub: LAG } });
-    // the same metal logo without a graphics card: photographed from every side, under each light
-    var flatLogo = function (cv) {
-      var x = cv.getContext('2d'), dir = phone ? 'spin-tall/' : 'spin-wide/', pic = {}, o = { split: 0, fly: 0, lift: 0 }, mode = 'film', ry = -0.6, vy = 0, hold = false, open = 0, want = 0, on = false, last = 0, px, far, shown = '', lim = phone ? 0.5 : 0.8;
-      var get = function (n) { if (!pic[n]) { var i = pic[n] = new Image(); i.src = (window.SLfilm && SLfilm[dir + n]) || '/film/' + dir + n + '.webp'; if (i.decode) i.decode().catch(function () { }); } return pic[n]; }, two = function (n) { return ('0' + n).slice(-2); }, ok = function (i) { return i.complete && i.naturalWidth; };
-      get('film-18'); setTimeout(function () { ['film', 'studio', 'edge'].forEach(function (m, q) { setTimeout(function () { for (var n = 0; n < 49; n += q ? 2 : 1) get(m + '-' + two(n)); if (!q) for (n = 1; n < 15; n++) get('open-' + two(n)); }, q * 1500); }); }, 300);
-      var draw = function (t) {
-        if (!on) return; requestAnimationFrame(draw); var dt = Math.min(50, t - last); last = t; var k = 1 - Math.exp(-dt / 160);
-        if (!hold) { ry += vy; vy *= 0.94; ry += (-0.2 - ry) * k * 0.4; } ry = Math.max(-lim, Math.min(lim, ry)); open += (want - open) * k * 0.9;
-        var sp = Math.max(open * 0.85, o.split), f = (ry + 0.8) * 30, n = sp > 0.035 ? 'open-' + two(Math.min(14, Math.max(1, Math.round(sp / 0.0607)))) : mode + '-' + two(mode === 'film' ? Math.round(f) : Math.round(f / 2) * 2), i = get(n), dpr = Math.min(devicePixelRatio || 1, 1.6), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
-        if (!ok(i)) { n = shown ? '' : 'film-18'; if (!n || !ok(i = get(n))) return; }
-        var key = [n, W, H, o.fly.toFixed(3), o.lift].join(); if (key === shown) return; shown = key;
-        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } var w = W / (1 - 0.93 * o.fly), h = w * i.naturalHeight / i.naturalWidth; x.clearRect(0, 0, W, H); x.drawImage(i, (W - w) / 2, H / 2 - o.lift * H - h / 2, w, h);
-      };
-      cv.addEventListener('pointerdown', function (e) { hold = true; px = e.clientX; far = 0; try { cv.setPointerCapture(e.pointerId); } catch (z) { } cv.classList.add('held'); });
-      cv.addEventListener('pointermove', function (e) { if (!hold) return; var dx = e.clientX - px; px = e.clientX; far += Math.abs(dx); vy = dx * 0.0065; ry += vy; });
-      var up = function (e) { if (!hold) return; hold = false; cv.classList.remove('held'); if (e.type === 'pointerup' && far < 6) { want = want ? 0 : 1; vy = 0; } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-      cv.addEventListener('keydown', function (e) { var m = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (m) { vy = m * 0.05; e.preventDefault(); } else if (e.key === 'Enter' || e.key === ' ') { want = want ? 0 : 1; e.preventDefault(); } });
-      return { o: o, ready: Promise.resolve(), light: function (m) { mode = m; }, mode: function () { return mode; }, tint: function () { return { r: 0, g: 0, b: 0 }; }, run: function (v) { if (v === on) return; on = v; if (v) { last = performance.now(); requestAnimationFrame(draw); } } };
-    };
-    /* the logo as a real 3D object in front of the advert: its library only loads as you get near */
-    var labC = $('#lab'), ui = $('.lab-ui'), begin = function () {
-      window.SLlab(labC, ad, phone, calm).then(function (l) { l.ready.then(function () { fit(l); }); }).catch(function () { });
-    }, fit = function (lab) {
-      window.SLlabNow = lab; lab.ready.then(function () { labC.classList.add('in'); ui.classList.add('in'); }); lab.o.lift = phone ? 0.02 : -0.27;
-      $$('button', ui).forEach(function (b) { b.onclick = function () { lab.light(b.dataset.light); $$('button', ui).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }; });
-      if (!phone && grow.classList.contains('on')) gs.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: grow, start: 'top 30%', end: 'bottom bottom', scrub: LAG, onUpdate: function (s) { var away = s.progress > 0.47; labC.classList.toggle('away', away); ui.classList.toggle('away', s.progress > 0.27); } } })
-        .to({}, { duration: 0.3 }, 0).to(lab.o, { split: 2.4, duration: 0.34, ease: 'power1.in' }, 0.28).to(lab.o, { fly: 1, lift: 0, duration: 0.34, ease: 'power2.in' }, 0.28).to({}, { duration: 0.7 }, 0.62);
-      lab.ready.then(function () { new IntersectionObserver(function (e) { lab.run(e[0].isIntersecting); if (!e[0].isIntersecting && window.SLsky) SLsky.film = [0, 0, 0]; }).observe(labC); });
-      setInterval(function () { if (!window.SLsky) return; var r = grow.getBoundingClientRect(), here = r.top < innerHeight * 0.8 && r.bottom > innerHeight * 0.3; if (!here) { SLsky.film = [0, 0, 0]; return; } var c = lab.tint(), m = lab.mode() === 'film' ? 0.7 : 0.15; SLsky.film = [c.r * m, c.g * m, c.b * m]; }, 160);
-    };
-    if (labC && window.IntersectionObserver) new IntersectionObserver(function (e, me) { if (!e[0].isIntersecting) return; me.disconnect(); ad.preload = 'auto'; var lastY = scrollY, calmFor = 0, soon = function () { var t = setInterval(function () { calmFor = scrollY === lastY ? calmFor + 1 : 0; lastY = scrollY; if (calmFor > 1 || grow.getBoundingClientRect().top < innerHeight * 0.6) { clearInterval(t); begin(); } }, 110); }; // built in a pause, never in the middle of a scroll
-      if (window.SLsky && SLsky.weak) { fit(flatLogo(labC)); return; } if (window.SLlab) return soon(); var t = document.createElement('script'); t.src = '/vendor/seamline-3d.js'; t.async = true; t.onload = soon; document.body.appendChild(t); }, { rootMargin: '420% 0px' }).observe(grow);
+    // whatever the advert is showing spills into the room, and its file is fetched a little before it's needed
+    if (window.IntersectionObserver) new IntersectionObserver(function (e, me) {
+      if (!e[0].isIntersecting) return; me.disconnect(); ad.preload = 'auto'; if (!window.SLsky || SLsky.weak) return;
+      var one = document.createElement('canvas'); one.width = one.height = 2; var ctx = one.getContext('2d', { willReadFrequently: true });
+      setInterval(function () { var r = grow.getBoundingClientRect(); if (r.top > innerHeight * 0.8 || r.bottom < innerHeight * 0.3 || ad.readyState < 2) { SLsky.film = [0, 0, 0]; return; } try { ctx.drawImage(ad, 0, 0, 2, 2); var d = ctx.getImageData(0, 0, 2, 2).data; SLsky.film = [0, 1, 2].map(function (n) { return (d[n] + d[n + 4] + d[n + 8] + d[n + 12]) / 1020 * 0.55; }); } catch (x) { } }, 180);
+    }, { rootMargin: '150% 0px' }).observe(grow);
     // their homepage never leaves: the screen from the offer glides across, straightens up and becomes the one they build on
     var pr = $('#pricing'), ys = $('.yours'), scr = $('.scr', ys), oScr = $('.scr', rigN), oView = 0, G = {}, flyOn = reel.classList.contains('on');
     // everything else eases in from the floor of the room and drifts back as it goes, tied to the scroll, so nothing pops and nothing is cut off
     var flow = [], spot = function (e) { var y = 0; while (e) { y += e.offsetTop; e = e.offsetParent; } return y; };
-    [['.pick>h2,.pick>.big,.pick>.region,.b-adds button,.b-free'], ['.worth'], ['.incl > div', 0.06], ['.incl ~ p'], ['.about > .lit', 0, 1], ['.two p', 0.05], ['.faq h2'], ['details'], ['.c-say > *'], ['.c-grid > div:last-child']].concat(phone ? [['.ads-h'], ['.lab-ui'], ['.parts'], ['.ads-w > *']] : []).forEach(function (a) { $$(a[0]).forEach(function (e, n) { flow.push({ e: e, w: (a[1] || 0) * (n % 3), out: a[2], pick: !!e.closest('.pick'), cut: cuts.indexOf(e) > -1, o: -1 }); }); });
+    [['.pick>h2,.pick>.big,.pick>.region,.b-adds button,.b-free'], ['.worth'], ['.incl > div', 0.06], ['.incl ~ p'], ['.about > .lit', 0, 1], ['.two p', 0.05], ['.faq h2'], ['details'], ['.c-say > *'], ['.c-grid > div:last-child']].concat(phone ? [['.ads-h'], ['.parts'], ['.ads-w > *']] : []).forEach(function (a) { $$(a[0]).forEach(function (e, n) { flow.push({ e: e, w: (a[1] || 0) * (n % 3), out: a[2], pick: !!e.closest('.pick'), cut: cuts.indexOf(e) > -1, o: -1 }); }); });
     var mixn = function (a, b, k) { return a + (b - a) * k; }, pose = function (e, nat) {
       var k0 = G.w / G.W, k = mixn(k0, 1, e), hv = mixn(Math.min(G.H, G.h / k0), G.H, e), cx = mixn(G.x, G.X + G.W / 2, e), cy = mixn(G.y, G.top + G.H / 2, e);
       scr.style.transformOrigin = '50% ' + (hv / 2).toFixed(1) + 'px'; scr.style.clipPath = 'inset(0 0 ' + (G.H - hv).toFixed(1) + 'px 0 round 10px)';

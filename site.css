@@ -141,7 +141,7 @@ main .big{color:#d5daee}
 /* the advert opens out to fill the screen */
 .ads>.grow{width:100%!important}.ads-h{text-align:center}.ads-h .big{max-width:34em;margin:18px auto 0}
 .reel{position:relative;width:100%;overflow:hidden;background:#000}.reel video{display:block;width:100%;height:auto;aspect-ratio:960/402;object-fit:cover}.reel .btn{position:absolute;right:clamp(16px,3vw,44px);bottom:clamp(14px,2.6vw,38px)}
-.grow{margin-top:clamp(34px,4vw,64px)!important}.grow.on{height:210svh;margin-top:0!important}.grow.on .pin{position:sticky;top:0;height:100svh;display:grid;place-items:center;overflow:clip}.grow.on .reel{will-change:transform;border-radius:40px;transform:scale(.43)}
+.grow{margin-top:clamp(34px,4vw,64px)!important}.grow.on{height:210svh;margin-top:0!important}.grow.on .pin{position:sticky;top:0;height:100svh;display:grid;place-items:center;overflow:clip}.grow.on .reel{will-change:transform;border-radius:40px;transform:scale(.62)}
 .ads-w{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px clamp(24px,6vw,110px);align-items:center;margin-top:clamp(28px,3.4vw,54px)!important;color:var(--text2);font-size:clamp(1.05rem,1.3vw,1.25rem);line-height:1.6}.ads-w p{max-width:36em}.ads-w>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:14px 26px}.ads-w .from{color:#fff;font-weight:600}
 @media (max-width:1000px){header nav .x{display:none}}@media (max-width:860px){.ads-w{grid-template-columns:1fr}.ads-w>div{justify-content:flex-start}.reel .btn{position:static;display:flex;width:fit-content;margin:16px auto 0}.reel{background:none;overflow:visible}}
 .grow.on .ads-h{position:absolute;z-index:1;top:clamp(84px,15svh,170px);left:var(--pad);right:var(--pad);will-change:transform}
@@ -239,13 +239,11 @@ html{background:var(--ink)}body{background:none}#sky{position:fixed;z-index:-1;l
 .q{margin:18px 0 0;max-width:34em}.q p{font-weight:500;font-size:clamp(1.12rem,min(1.55vw,2.7svh),1.7rem);line-height:1.42;letter-spacing:-.018em;color:#fff;text-wrap:pretty}.q footer{margin-top:10px;color:#c3cae6}.q footer a{color:#fff}.stars{display:inline-flex;align-items:center;min-height:44px;color:#fff}.s5{display:block;width:118px;height:auto}.film.on .job .stars{pointer-events:auto}
 .worth{margin:clamp(60px,7vw,110px) auto 0!important;max-width:46rem;text-align:center}.worth p{font-size:clamp(1.4rem,2.5vw,2.5rem);line-height:1.28;letter-spacing:-.03em;text-wrap:balance}.worth .s5{width:140px}
 /* the logo you can hold, in front of the advert */
-.grow .pin{position:relative}.grow.on{height:250svh}.grow.on .pin{position:sticky}#lab{position:absolute;inset:0;z-index:2;width:100%;height:100%;opacity:0;cursor:grab;touch-action:pan-y;outline-offset:-6px;transition:opacity .8s}#lab.in{opacity:1}#lab.held{cursor:grabbing}#lab.away{opacity:0;pointer-events:none;transition:opacity .25s}
-.lab-ui{position:absolute;z-index:3;left:0;right:0;bottom:clamp(20px,3.6svh,44px);display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .4s}.lab-ui.in{opacity:1}.lab-ui.in button{pointer-events:auto}.lab-ui.away{opacity:0;visibility:hidden}.lab-ui p{color:#dbe0f2}
-.lab-ui div,.parts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.lab-ui button,.parts button{min-height:44px;padding:0 20px;border:0;border-radius:99px;background:rgba(28,35,70,.86);color:#fff;font-weight:500;cursor:pointer;transition:background-color .25s,color .25s}.lab-ui button:hover,.parts button:hover{background:#2b3669}.lab-ui [aria-pressed=true],.parts .on{background:#dfe4fb!important;color:#0f132a}
+.grow .pin{position:relative}.grow.on{height:250svh}.grow.on .pin{position:sticky}
+.parts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.parts button{min-height:44px;padding:0 20px;border:0;border-radius:99px;background:rgba(28,35,70,.86);color:#fff;font-weight:500;cursor:pointer;transition:background-color .25s,color .25s}.parts button:hover{background:#2b3669}.parts .on{background:#dfe4fb!important;color:#0f132a}
 .parts{margin-top:clamp(18px,2.2vw,34px)!important}.reel .btn{z-index:3}
-@media (max-width:860px){.grow .pin{padding-top:46vw}#lab{inset:0 0 auto;height:84vw}.lab-ui{position:relative;bottom:auto;margin-top:18px;padding-inline:var(--pad);text-align:center}.lab-ui button,.parts button{padding:0 15px;font-size:.95rem}.parts{padding-inline:0}.reel .btn{margin-top:16px}.q{margin-top:6px}.q p{font-size:1.06rem}.worth p{font-size:1.4rem}}
+@media (max-width:860px){.parts button{padding:0 15px;font-size:.95rem}.parts{padding-inline:0}.reel .btn{margin-top:16px}.q{margin-top:6px}.q p{font-size:1.06rem}.worth p{font-size:1.4rem}}
 
-.lab-ui:not(.away)~*,.grow.on .pin:has(.lab-ui.in:not(.away)) .reel .btn{visibility:hidden}
 /* the brief is a form, filled in as they type */
 .br{padding:5.2cqw 8cqw;color:#0f132a;font-family:Poppins,sans-serif;border-radius:0 0 10px 10px}.br h4{margin:0 0 3.2cqw;font:600 4.3cqw/1.1 Poppins,sans-serif;letter-spacing:-.04em}.fd{margin-bottom:2.5cqw}.fd>b{display:block;margin-bottom:1cqw;font:600 2.05cqw/1.2 Poppins,sans-serif;color:#3f4766}
 .fx{display:flex;align-items:center;min-height:7cqw;padding:1cqw 2.4cqw;border-radius:1.1cqw;background:#fff;box-shadow:inset 0 0 0 .22cqw #b9c1de;font:500 2.9cqw/1.35 Poppins,sans-serif;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}.f-n{box-shadow:inset 0 0 0 .4cqw #4a5daa}.f-n::after{content:"";width:.28cqw;height:3.4cqw;margin-left:.5cqw;background:#4a5daa;animation:caret 1.1s steps(1) infinite}@keyframes caret{50%{opacity:0}}.f-w{min-height:9.4cqw;align-items:flex-start;padding-top:1.7cqw}
@@ -255,8 +253,6 @@ html{background:var(--ink)}body{background:none}#sky{position:fixed;z-index:-1;l
 @media (min-width:861px) and (max-width:1900px){.b-bar{bottom:88px}}
 #advert{opacity:.999}
 @media (max-width:860px){.parts{flex-wrap:nowrap;justify-content:flex-start;width:100%!important;padding-inline:var(--pad)!important;overflow-x:auto;scrollbar-width:none}.parts::-webkit-scrollbar{display:none}.parts button{flex:none}}
-@media (max-width:860px){.lab-ui div{flex-wrap:nowrap}}
-.lab-ui:not(.in){display:none}
 /* ---------- one move, no joins ---------- */
 main>section.price{padding-top:84px}.make{margin-top:0}.pick h2{font-size:clamp(2.5rem,4.5vw,4.8rem);padding-top:clamp(8px,3svh,40px)}.pick>.big{margin:12px 0 0;max-width:27em}.pick .region{margin:20px 0 clamp(14px,2.4svh,30px)!important}
 .yours .scr{will-change:transform;backface-visibility:hidden}.flying .yours{pointer-events:none}

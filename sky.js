@@ -19,22 +19,17 @@
     'float fl=.76;vec3 ink=vec3(.02,.024,.045),c=ink;',
     // the wall, lit round the aim, and falling away towards the corners
     'vec2 w=(v-m)*vec2(.78,1.);float d=dot(w,w);c+=vec3(.105,.142,.29)*p*exp(-d*2.5)+vec3(.036,.05,.112)*p*exp(-d*.62);',
-    // the wall is built from tall panels, each catching the light a touch differently, with a shadow gap between
-    'float px=(v.x-as*.5-(m.x-as*.5)*.12)/.78+.5,pi=floor(px),pf=fract(px),up=1.-smoothstep(fl-.02,fl,u.y),lw=.0026,gp=smoothstep(lw,lw*.35,min(pf,1.-pf)),bv=smoothstep(lw,lw*1.6,pf)*smoothstep(lw*4.,lw*2.,pf);float lum=exp(-d*1.15);',
-    'c*=1.+up*(h(pi+floor((u.y-.3)*3.)*5.+4.)-.5)*.16;c+=vec3(.16,.21,.42)*up*bv*lum*p*.5;c*=1.-gp*up*.6;float hy=min(abs(u.y-.3),abs(u.y-.3+.36));c*=1.-smoothstep(.0022,.0008,hy)*up*.55;c+=vec3(.16,.21,.42)*smoothstep(.0018,.0006,abs(u.y-.3034))*up*lum*p*.45;',
     // three lamps high up, out of shot
     'float b=shaft(v,vec2(m.x-1.02-.14*s,-.5),vec2(m.x-.46,.86),.2,1.)*.8+shaft(v,vec2(m.x+.98+.12*s,-.5),vec2(m.x+.5,.86),.18,7.)*.75+shaft(v,vec2(m.x-.16+.1*s,-.62),vec2(m.x+.02,.86),.27,13.);',
     'c+=vec3(.25,.32,.6)*b*p;',
     // the floor catches the pool of light and meets the wall in a soft line
-    'float o=smoothstep(fl-.004,fl+.009,u.y),dp=(u.y-fl)/(1.-fl);vec2 g=vec2((v.x-m.x)*(1.15-.5*dp),(u.y-fl-.085)*7.);float pool=exp(-dot(g,g)*1.25);vec2 g2=vec2((v.x-m.x-.5)*2.6,(u.y-fl-.1)*13.),g3=vec2((v.x-m.x+.46)*2.4,(u.y-fl-.1)*13.);pool+=.6*exp(-dot(g2,g2)*2.)+.5*exp(-dot(g3,g3)*2.);',
-    'c=mix(c,ink*.6+vec3(.014,.019,.043)*p*(1.-dp)+c*.12,o);c+=vec3(.2,.26,.5)*p*pool*o;c*=1.-.35*exp(-abs(u.y-fl)*60.)*(1.-o);',
-    // large floor tiles running away from you, and a low light where the wall meets the floor
-    'if(u.y>fl){float dz=.13/(u.y-fl+.03),wx=(v.x-as*.5-(m.x-as*.5)*.12)*dz*1.55+.5,wz=dz*3.1;vec2 tf=vec2(fract(wx),fract(wz)),ti=vec2(floor(wx),floor(wz));float fx=dz*1.55*2./r.y,fz=dz*dz*3.1/.13*1.6/r.y;float ln=max(smoothstep(.0012+fx,.0012,min(tf.x,1.-tf.x)),smoothstep(.004+fz,.004,min(tf.y,1.-tf.y)));float near=smoothstep(.0,.35,dp);',
-    'c*=1.+(h(ti.x*7.3+ti.y*3.1)-.5)*.3;c*=1.-ln*.5*(.08+.92*near);c+=vec3(.1,.13,.26)*smoothstep(.022,.012,tf.y)*(1.-ln)*pool*p*.28;}',
-    'c+=vec3(.2,.26,.5)*exp(-abs(u.y-fl)*130.)*exp(-abs(v.x-m.x)*1.1)*p*.42;',
+    'float o=smoothstep(fl-.035,fl+.05,u.y),dp=(u.y-fl)/(1.-fl);vec2 g=vec2((v.x-m.x)*(1.15-.5*dp),(u.y-fl-.085)*7.);float pool=exp(-dot(g,g)*1.25);vec2 g2=vec2((v.x-m.x-.5)*2.6,(u.y-fl-.1)*13.),g3=vec2((v.x-m.x+.46)*2.4,(u.y-fl-.1)*13.);pool+=.6*exp(-dot(g2,g2)*2.)+.5*exp(-dot(g3,g3)*2.);',
+    'c=mix(c,ink*.6+vec3(.014,.019,.043)*p*(1.-dp)+c*.12,o);c+=vec3(.2,.26,.5)*p*pool*o;',
+    // a low light where the wall meets the floor
+    'c+=vec3(.2,.26,.5)*exp(-abs(u.y-fl)*26.)*exp(-abs(v.x-m.x)*1.3)*p*.2;',
     // what the advert is showing spills into the room
     'c+=f*(exp(-d*1.4)*.34+pool*o*.3);',
-    'c*=1.-.3*smoothstep(.35,1.1,abs(u.x-.5)*1.7);',
+    'c*=1.-.3*smoothstep(.35,1.1,abs(u.x-.5)*1.7);c=mix(vec3(.016,.019,.036),c,.79);',
     'float z=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));gl_FragColor=vec4(c+(z-.5)/255.,1.);}'].join('\n');
   function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }
   var P, U = {}; if (gl) { P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, V)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, F)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { gl = null; S.weak = true; }
