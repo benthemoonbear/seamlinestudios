@@ -280,3 +280,4 @@ main>section.price{padding-top:84px}.make{margin-top:0}.pick h2{font-size:clamp(
 details{margin-bottom:10px;padding-inline:clamp(18px,1.8vw,28px);border:0!important;border-radius:16px}
 @media (max-width:860px){.leaf.near{left:-3%;width:33%}[data-k=harbour] .leaf.near{left:-3%;width:21%}[data-k=derwent] .leaf.near{width:37%;left:-3%}.leaf.near{transform:translateZ(calc(30px + var(--z)*120px))}}
 @media (min-width:861px) and (max-width:1500px){.leaf.near{left:-3%}[data-k=harbour] .leaf.near{left:-2%}}
+div#sky{overflow:hidden}#sky img,#sky i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#sky i{background:var(--ink)}
