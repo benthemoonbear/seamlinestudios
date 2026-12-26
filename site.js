@@ -174,10 +174,12 @@ addEventListener('scroll', bar, { passive: true }); bar();
     gs.fromTo('.strip', { xPercent: phone ? 0 : -100, x: 0 }, { xPercent: 0, x: function () { return phone ? innerWidth - 1080 : 0; }, ease: 'none', scrollTrigger: { invalidateOnRefresh: true, trigger: '.tape', start: 'top 92%', end: phone ? 'top 12%' : 'top 36%', scrub: LAG } });
     // the advert starts as a screen in the room and opens out to fill yours
     var grow = $('.grow'), ah = $('.ads-h');
-    if (!phone && innerHeight >= 560) { grow.classList.add('on'); $('.pin', grow).insertBefore(ah, $('.reel'));
-      gs.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: grow, start: 'top 30%', end: 'bottom bottom', scrub: LAG } })
+    if (!phone && innerHeight >= 560) { grow.classList.add('on'); $('.pin', grow).insertBefore(ah, $('.reel')); var aft = document.createElement('div'); aft.className = 'after'; aft.appendChild($('.parts')); aft.appendChild($('.ads-w')); $('.pin', grow).appendChild(aft);
+      var RH = function () { return innerWidth * 402 / 960; }, room = function () { return innerHeight - 64 - aft.offsetHeight - Math.max(22, Math.min(56, innerHeight * 0.04)); }, back = function () { return Math.min(0.8, (room() - innerHeight * 0.07) / RH()); };
+      gs.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: grow, start: 'top 30%', end: 'bottom bottom', scrub: LAG, invalidateOnRefresh: true } })
         .fromTo(ah, { y: 0 }, { y: function () { return -innerHeight * 0.5; }, duration: 0.5 }, 0.22).to(ah, { opacity: 0, duration: 0.22 }, 0.34)
-        .fromTo('.reel', { scale: 0.43, y: function () { return innerHeight * 0.05; }, borderRadius: 40 }, { scale: 1, y: 0, borderRadius: 0, duration: 0.55 }, 0.2).to({}, { duration: 0.2 });
+        .fromTo('.reel', { scale: 0.43, y: function () { return innerHeight * 0.05; }, borderRadius: 40 }, { scale: 1, y: 0, borderRadius: 0, duration: 0.55, ease: 'power1.inOut' }, 0.2)
+        .to('.reel', { scale: back, y: function () { return 64 + room() / 2 - innerHeight / 2; }, borderRadius: 30, duration: 0.3, ease: 'power1.inOut' }, 0.9).fromTo(aft, { autoAlpha: 0, y: 70 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'power1.out' }, 1.02).to({}, { duration: 0.1 }, 1.22);
     }
     /* the logo as a real 3D object in front of the advert: its library only loads as you get near */
     var labC = $('#lab'), ui = $('.lab-ui'), begin = function () {
@@ -185,15 +187,51 @@ addEventListener('scroll', bar, { passive: true }); bar();
     }, fit = function (lab) {
       window.SLlabNow = lab; lab.ready.then(function () { labC.classList.add('in'); ui.classList.add('in'); }); lab.o.lift = phone ? 0.02 : -0.27;
       $$('button', ui).forEach(function (b) { b.onclick = function () { lab.light(b.dataset.light); $$('button', ui).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }; });
-      if (!phone && grow.classList.contains('on')) gs.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: grow, start: 'top 30%', end: 'bottom bottom', scrub: LAG, onUpdate: function (s) { var away = s.progress > 0.62; labC.classList.toggle('away', away); ui.classList.toggle('away', s.progress > 0.36); } } })
-        .to({}, { duration: 0.3 }, 0).to(lab.o, { split: 2.4, duration: 0.34, ease: 'power1.in' }, 0.28).to(lab.o, { fly: 1, lift: 0, duration: 0.34, ease: 'power2.in' }, 0.28).to({}, { duration: 0.33 }, 0.62);
+      if (!phone && grow.classList.contains('on')) gs.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: grow, start: 'top 30%', end: 'bottom bottom', scrub: LAG, onUpdate: function (s) { var away = s.progress > 0.47; labC.classList.toggle('away', away); ui.classList.toggle('away', s.progress > 0.27); } } })
+        .to({}, { duration: 0.3 }, 0).to(lab.o, { split: 2.4, duration: 0.34, ease: 'power1.in' }, 0.28).to(lab.o, { fly: 1, lift: 0, duration: 0.34, ease: 'power2.in' }, 0.28).to({}, { duration: 0.7 }, 0.62);
       lab.ready.then(function () { new IntersectionObserver(function (e) { lab.run(e[0].isIntersecting); if (!e[0].isIntersecting && window.SLsky) SLsky.film = [0, 0, 0]; }).observe(labC); });
       setInterval(function () { if (!window.SLsky) return; var r = grow.getBoundingClientRect(), here = r.top < innerHeight * 0.8 && r.bottom > innerHeight * 0.3; if (!here) { SLsky.film = [0, 0, 0]; return; } var c = lab.tint(), m = lab.mode() === 'film' ? 0.7 : 0.15; SLsky.film = [c.r * m, c.g * m, c.b * m]; }, 160);
     };
-    if (labC && !(window.SLsky && SLsky.weak) && window.IntersectionObserver) new IntersectionObserver(function (e, me) { if (!e[0].isIntersecting) return; me.disconnect(); ad.preload = 'auto'; var soon = function () { (window.requestIdleCallback || setTimeout)(begin, { timeout: 1200 }); }; if (window.SLlab) return soon(); var t = document.createElement('script'); t.src = '/vendor/seamline-3d.js'; t.async = true; t.onload = soon; document.body.appendChild(t); }, { rootMargin: '180% 0px' }).observe(grow);
-    // everything else rises into place once
-    var ups = []; [['.worth'], ['.parts'], ['.two p', 0.08], ['.ads-w > *', 0.08], ['.price > h2'], ['.price > .big'], ['.yours'], ['.tot'], ['.b-adds'], ['.b-free'], ['.incl > div', 0.1], ['.faq h2'], ['details', 0.05], ['.c-say'], ['.c-grid > div:last-child', 0.1]].concat(phone ? [['.ads-h'], ['.reel']] : []).forEach(function (a) { $$(a[0]).forEach(function (e, n) { e.classList.add('up'); if (a[1]) e.style.setProperty('--dl', (n % 6) * a[1] + 's'); ups.push(e); }); });
-    if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -9% 0px' }); ups.forEach(function (e) { io.observe(e); }); } else ups.forEach(function (e) { e.classList.add('in'); });
+    if (labC && !(window.SLsky && SLsky.weak) && window.IntersectionObserver) new IntersectionObserver(function (e, me) { if (!e[0].isIntersecting) return; me.disconnect(); ad.preload = 'auto'; var lastY = scrollY, calmFor = 0, soon = function () { var t = setInterval(function () { calmFor = scrollY === lastY ? calmFor + 1 : 0; lastY = scrollY; if (calmFor > 1 || grow.getBoundingClientRect().top < innerHeight * 0.6) { clearInterval(t); begin(); } }, 110); }; // built in a pause, never in the middle of a scroll
+      if (window.SLlab) return soon(); var t = document.createElement('script'); t.src = '/vendor/seamline-3d.js'; t.async = true; t.onload = soon; document.body.appendChild(t); }, { rootMargin: '420% 0px' }).observe(grow);
+    // their homepage never leaves: the screen from the offer glides across, straightens up and becomes the one they build on
+    var pr = $('#pricing'), ys = $('.yours'), scr = $('.scr', ys), oScr = $('.scr', rigN), oView = 0, G = {}, flyOn = reel.classList.contains('on');
+    // everything else eases in from the floor of the room and drifts back as it goes, tied to the scroll, so nothing pops and nothing is cut off
+    var flow = [], spot = function (e) { var y = 0; while (e) { y += e.offsetTop; e = e.offsetParent; } return y; };
+    [['.pick>h2,.pick>.big,.pick>.region,.b-adds button,.b-free'], ['.worth'], ['.incl > div', 0.06], ['.incl ~ p'], ['.about > .lit', 0, 1], ['.two p', 0.05], ['.faq h2'], ['details'], ['.c-say > *'], ['.c-grid > div:last-child']].concat(phone ? [['.ads-h'], ['.lab-ui'], ['.parts'], ['.ads-w > *']] : []).forEach(function (a) { $$(a[0]).forEach(function (e, n) { flow.push({ e: e, w: (a[1] || 0) * (n % 3), out: a[2], pick: !!e.closest('.pick'), o: -1 }); }); });
+    var mixn = function (a, b, k) { return a + (b - a) * k; }, pose = function (e, nat) {
+      var k0 = G.w / G.W, k = mixn(k0, 1, e), hv = mixn(Math.min(G.H, G.h / k0), G.H, e), cx = mixn(G.x, G.X + G.W / 2, e), cy = mixn(G.y, G.top + G.H / 2, e);
+      scr.style.transformOrigin = '50% ' + (hv / 2).toFixed(1) + 'px'; scr.style.clipPath = 'inset(0 0 ' + (G.H - hv).toFixed(1) + 'px 0 round 10px)';
+      scr.style.transform = 'translate3d(' + (cx - G.X - G.W / 2).toFixed(1) + 'px,' + (cy - nat - hv / 2).toFixed(1) + 'px,0) perspective(1500px) rotateY(' + (-11 * (1 - e)).toFixed(2) + 'deg) rotateX(' + (3 * (1 - e)).toFixed(2) + 'deg) scale(' + k.toFixed(4) + ')';
+    };
+    var gauge = function () {
+      flow.forEach(function (f) { f.y = spot(f.e); f.h = f.e.offsetHeight; });
+      if (!flyOn) return; var t = scr.style.transform, c = scr.style.clipPath; scr.style.transform = 'none'; scr.style.clipPath = 'none'; rigN.style.translate = 'none';
+      var tilt = rigN.style.transform, was = rigN.dataset.step; rigN.classList.add('hush'); rigN.dataset.step = 3; rigN.style.transform = 'none'; var a = oScr.getBoundingClientRect(), st = stage.getBoundingClientRect(), n0 = $('.scr .nm span', rigN).getBoundingClientRect(); rigN.style.transform = tilt; rigN.dataset.step = was; void rigN.offsetWidth; rigN.classList.remove('hush');
+      G = { q: G.q, s0: reel.offsetTop + reel.offsetHeight - innerHeight, x: a.left + a.width / 2, y: a.top - st.top + a.height / 2, w: a.width, h: a.height, top: parseFloat(getComputedStyle(ys).top) || 84, W: scr.offsetWidth, H: scr.offsetHeight, X: ys.getBoundingClientRect().left }; G.s1 = spot($('.make')) - G.top; if (a.width) {
+        // line the two screens up by their lettering, so the change from one to the other can't be seen
+        var n1 = n0, n2, n = 0; for (; n < 3; n++) { pose(0, ys.getBoundingClientRect().top); n2 = $('.hero .nm span', ys).getBoundingClientRect(); if (!n2.width) break; G.w *= n1.width / n2.width; pose(0, ys.getBoundingClientRect().top); n2 = $('.hero .nm span', ys).getBoundingClientRect(); G.x += n1.left + n1.width / 2 - n2.left - n2.width / 2; G.y += n1.top - st.top + n1.height / 2 - n2.top - n2.height / 2; }
+      }
+      scr.style.transform = t; scr.style.clipPath = c;
+    };
+    var seen = -1, move = function (force) {
+      var y = scrollY, vh = innerHeight; if (y === seen && force !== true) return; seen = y;
+      if (flyOn && G.W && y > G.s0 && !(G.q > 0)) gauge();
+      if (flyOn && G.w) {
+        var q = clamp((y - G.s0) / (G.s1 - G.s0), 0, 1), e = ease(clamp((q - 0.03) / 0.62, 0, 1)), inn = clamp(q / 0.02, 0, 1);
+        pr.classList.toggle('flying', q < 1); scr.style.opacity = inn; scr.style.visibility = q > 0 ? '' : 'hidden';
+        if (q > 0 && q < 1) {
+          pose(e, Math.max(G.top, G.s1 + G.top - y));
+        } else { scr.style.transform = scr.style.clipPath = ''; }
+        var gone = clamp((q - 0.04) / 0.1, 0, 1); rigN.style.translate = '0 ' + (q > 0 && gone < 1 ? y - G.s0 : 0).toFixed(1) + 'px'; rigN.style.opacity = 1 - gone;
+        if (q > 0 || G.q > 0) { var t = 1 - clamp(q / 0.42, 0, 1); sayN.style.opacity = phone ? 1 : t; sayN.style.setProperty('--o', t); procN.style.opacity = t; } G.q = q; G.e = e;
+      }
+      flow.forEach(function (f) {
+        var top = f.y - y, i = f.out ? 1 : clamp((vh * (1.02 - f.w) - top) / (vh * 0.27), 0, 1), o = clamp((top + f.h - (f.pick && phone && G.H ? G.top + G.H + 10 : 58)) / (f.pick && phone ? 60 : Math.min(vh * 0.2, 150)), 0, 1); if (f.e.contains(document.activeElement)) i = o = 1; i = i * (2 - i); if (f.pick && !phone && G.q < 1) i = Math.min(i, clamp((G.e - 0.8) / 0.2, 0, 1));
+        var v = Math.round(Math.min(i, o) * 100) / 100, d = Math.round((1 - i) * 74 + (1 - o) * 26); if (v === f.o && d === f.d) return; f.o = v; f.d = d; f.e.style.opacity = v === 1 ? '' : v; f.e.style.translate = d ? '0 ' + d + 'px' : '';
+      });
+    };
+    gauge(); gs.ticker.add(move); ST.addEventListener('refresh', function () { gauge(); move(true); }); if (window.ResizeObserver) { var rz; new ResizeObserver(function () { clearTimeout(rz); rz = setTimeout(function () { gauge(); move(true); }, 120); }).observe($('main')); }
     // the logo closes as you reach the end
     var last27 = $('#closing'), L, last = { f: 46 }, end = function () { if (L) L.frame(last.f); };
     ST.create({ trigger: '.foot', start: 'top 250%', once: true, onEnter: function () { (window.requestIdleCallback || setTimeout)(function () { L = film(last27, 'logo', FN); L.load(); end(); }); } });
