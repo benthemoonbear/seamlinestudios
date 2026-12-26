@@ -100,7 +100,7 @@
   var root = document.createElement('div'); root.className = 'sa'; root.hidden = true;
   css.onload = function () { root.hidden = false; };
   root.innerHTML = '<button type="button" class="sa-launch" aria-expanded="false" aria-controls="sa-panel">' + I.chat + '<span></span></button>' +
-    '<div class="sa-panel" id="sa-panel" role="dialog" aria-labelledby="sa-title"><div class="sa-head"><svg class="mk" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="11" fill="#F2F3F5"/><path d="M0 17C8 12 13 12 17 17s9 5 17 0v6a11 11 0 0 1-11 11H11A11 11 0 0 1 0 23z" fill="#5B74F0"/></svg><div><b id="sa-title"></b><span></span></div><button type="button">' + I.x + '</button></div>' +
+    '<div class="sa-panel" id="sa-panel" role="dialog" aria-labelledby="sa-title"><div class="sa-head"><svg class="mk" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="11" fill="#f2f3f4"/><path d="M0 17C8 12 13 12 17 17s9 5 17 0v6a11 11 0 0 1-11 11H11A11 11 0 0 1 0 23z" fill="#6877c1"/></svg><div><b id="sa-title"></b><span></span></div><button type="button">' + I.x + '</button></div>' +
     '<div class="sa-log" role="log" aria-live="polite" tabindex="0"></div><form class="sa-form" novalidate><label class="sa-sr" for="sa-in"></label><input id="sa-in" maxlength="600" autocomplete="off" enterkeyhint="send"><button type="submit" disabled>' + I.go + '</button></form><p class="sa-foot"></p></div>';
   document.body.appendChild(root);
   var $ = function (s) { return root.querySelector(s); };
@@ -162,38 +162,28 @@
   function startQuote(pre) {
     fresh();
     pre = pre && !pre.type && !pre.pages ? {} : pre || {}; var t = T(); flow = { name: 'quote', type: pre.type, pages: pre.pages || 0, x: {} };
-    if (flow.pages) return think(400, askExtras);
-    if (flow.type) return think(400, askPages);
-    think(400, function () {
-      bot(t.q1);
-      chips([['landing', t.oLanding], ['biz', t.oBiz], ['shop', t.oShop], ['unsure', t.oUnsure]].map(function (o) { return [o[1], function (b) { pick(b, function () { flow.type = o[0]; if (o[0] === 'landing') { flow.pages = 1; think(350, askExtras); } else if (o[0] === 'unsure') { flow.pages = 3; think(350, askExtras); } else think(350, askPages); }); }]; }));
-    });
+    if (!flow.pages) flow.pages = 1; if (flow.type === 'shop') flow.x.shop = true;
+    think(400, askExtras);
   }
-  function askPages() { bot(T().q2); chips([2, 3, 5, 8, 12].map(function (n) { return [String(n), function (b) { pick(b, function () { flow.pages = n; think(350, askExtras); }); }]; })); }
   function askExtras() {
-    var t = T(); bot(t.q3); var g = el('sa-chips');
-    [['shop', t.xShop], ['blog', t.xBlog], ['logo', t.xLogo], ['book', t.xBook]].forEach(function (x) {
-      if (x[0] === 'shop' && flow.type === 'shop') return;
-      var b = btn(x[1], function () { flow.x[x[0]] = !flow.x[x[0]]; b.setAttribute('aria-pressed', !!flow.x[x[0]]); }); b.setAttribute('aria-pressed', 'false'); g.appendChild(b);
+    var t = T(), names = {}; bot(t.q3); var g = el('sa-chips');
+    D.things.forEach(function (x) {
+      names[x.k] = x[lang] || x.en; var b = btn(names[x.k], function () { flow.x[x.k] = !flow.x[x.k]; b.setAttribute('aria-pressed', !!flow.x[x.k]); }); b.setAttribute('aria-pressed', !!flow.x[x.k]); g.appendChild(b);
     });
-    var names = { shop: t.xShop, blog: t.xBlog, logo: t.xLogo, book: t.xBook };
     g.appendChild(btn(t.done, function (b) { var on = Object.keys(flow.x).filter(function (k) { return flow.x[k]; }); b.dataset.say = on.length ? on.map(function (k) { return names[k]; }).join(', ') : t.done; pick(b, function () { think(600, showQuote); }); }, 'cta'));
     put(g);
   }
   function quote(f) {
     var p = P(), t = T(), extra = Math.max(0, f.pages - 1), rows = [[t.lLanding, p.landing]];
     if (extra) rows.push([t.lPages(extra), extra * p.page]);
-    if (f.type === 'shop' || f.x.shop) rows.push([t.lShop, p.shop]);
-    if (f.x.blog) rows.push([t.lBlog, p.blog]);
-    if (f.x.logo) rows.push([t.lLogo, p.logo]);
-    if (f.x.book) rows.push([t.lBook, 0]);
+    D.things.forEach(function (x) { if (f.x[x.k]) rows.push([x[lang] || x.en, p[x.k]]); });
     return { rows: rows, total: rows.reduce(function (s, r) { return s + r[1]; }, 0) };
   }
   function showQuote() {
-    count('quote_request'); var t = T(), p = P(), q = quote(flow), unsure = flow.type === 'unsure'; flow = null;
-    var c = el('sa-card', '<h4>' + t.est + '</h4><dl>' + q.rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + (r[1] ? money(r[1]) : t.incl) + '</dd>'; }).join('') + '</dl><div class="sa-total"><span>' + t.total + '</span><strong>' + money(q.total) + '</strong></div><p>' + t.hostLine(money(p.mo), money(p.yr)) + ' ' + (unsure ? t.unsureNote + ' ' : '') + t.estNote + '</p>');
+    count('quote_request'); var t = T(), p = P(), q = quote(flow); flow = null;
+    var c = el('sa-card', '<h4>' + t.est + '</h4><dl>' + q.rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + money(r[1]) + '</dd>'; }).join('') + '</dl><div class="sa-total"><span>' + t.total + '</span><strong>' + money(q.total) + '</strong></div><p>' + t.hostLine(money(p.mo), money(p.yr)) + ' ' + t.estNote + '</p>');
     put(c); if (foreign) translate(c, foreign);
-    var note = 'Instant quote: ' + money(q.total) + ' (' + q.rows.map(function (r) { return r[0] + ' ' + (r[1] ? money(r[1]) : t.incl); }).join(', ') + ')';
+    var note = 'Instant quote: ' + money(q.total) + ' (' + q.rows.map(function (r) { return r[0] + ' ' + money(r[1]); }).join(', ') + ')';
     chips([[t.sendQuote, function (b) { pick(b, function () { startLead(note, 'A new website'); }); }, 'cta'], [t.restart, function (b) { pick(b, function () { startQuote(); }); }]]);
   }
 
@@ -236,7 +226,7 @@
     fetch(api, { signal: ab.signal }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
       clearTimeout(to); d.remove(); var L = j.lighthouseResult, cs = ['performance', 'seo', 'accessibility', 'best-practices'].map(function (k) { return Math.round((L.categories[k].score || 0) * 100); });
       var bad = Object.keys(D.fixes).filter(function (k) { var a = L.audits[k]; return a && a.score !== null && a.score < 0.9; }).sort(function (a, b) { return L.audits[a].score - L.audits[b].score; }).slice(0, 4);
-      var c = el('sa-card', '<h4>' + esc(host) + '</h4><div class="sa-rings">' + cs.map(function (s, i) { return '<div><div class="sa-ring" style="color:' + (s >= 90 ? '#1FA971' : s >= 50 ? '#D08700' : '#D64545') + '"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24"/><circle cx="27" cy="27" r="24" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-s="' + s + '"/></svg>' + s + '</div>' + t.scores[i] + '</div>'; }).join('') + '</div>' + (bad.length ? '<b>' + t.fixes + '</b><ul>' + bad.map(function (k) { return '<li>' + D.fixes[k][lang === 'es' ? 1 : 0] + '</li>'; }).join('') + '</ul>' : '<b>' + t.clean + '</b>') + '<p>' + t.by + '</p>');
+      var c = el('sa-card', '<h4>' + esc(host) + '</h4><div class="sa-rings">' + cs.map(function (s, i) { return '<div><div class="sa-ring" style="color:' + (s >= 90 ? '#1fa971' : s >= 50 ? '#d08700' : '#d64545') + '"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24"/><circle cx="27" cy="27" r="24" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-s="' + s + '"/></svg>' + s + '</div>' + t.scores[i] + '</div>'; }).join('') + '</div>' + (bad.length ? '<b>' + t.fixes + '</b><ul>' + bad.map(function (k) { return '<li>' + D.fixes[k][lang === 'es' ? 1 : 0] + '</li>'; }).join('') + '</ul>' : '<b>' + t.clean + '</b>') + '<p>' + t.by + '</p>');
       put(c, true); setTimeout(function () { c.querySelectorAll('[data-s]').forEach(function (x) { x.style.strokeDashoffset = 100 - x.dataset.s; }); }, 80);
       chips([[t.mock, function (b) { pick(b, function () { startLead('Website check for ' + url + ': speed ' + cs[0] + ', SEO ' + cs[1] + ', accessibility ' + cs[2] + ', good practice ' + cs[3] + '.', 'A free homepage mock-up'); }); }, 'cta'], [t.tQuote, function (b) { pick(b, startQuote); }]]);
     }).catch(function () { clearTimeout(to); d.remove(); manual(); });
@@ -251,7 +241,6 @@
       if (/^(cancel|stop|nevermind|never mind|cancelar|salir)$/.test(n)) return cancel();
       if (flow.name === 'lead' && flow.step !== 'confirm' && !(flow.step !== 'biz' && /\?\s*$/.test(text))) return leadStep(text);
       if (flow.name === 'check') { var u = findUrl(text); if (u) return check(u); if (!/\?|\s\S+\s/.test(text)) return think(300, function () { bot(T().badurl); }); }
-      if (flow.name === 'quote' && !flow.pages) { var k = +n || WORDS[n] || pagesIn(n); if (k && k <= 40) { flow.pages = k; return think(350, askExtras); } }
       flow = null;
     }
     if (g && g !== lang && (g === 'es' || n.split(' ').length > 2)) { lang = g; foreign = null; labels(); }

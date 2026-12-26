@@ -31,3 +31,15 @@ The projects are written straight into `index.html`, so search engines and AI to
 - `llms.txt` – a plain summary of the business for AI search tools
 - `seo-explained.html`, `found.css`, `found.js` – the SEO demo, on its own page
 - `404.html` – the page-not-found page
+
+
+## The homepage (December 2026 rebuild)
+
+- `index.html`, `site.css` and `site.js` are the whole homepage. Black, one blue (`--blue`), one idea per screen.
+- `film/hall-wide/` (148 frames) and `film/hall-tall/` (every second frame) are one continuous shot (metal logo, three website walls, two phones, then between them into the blue, where the offer is waiting), rendered by `film.py` in `Videos/seamline-web3d` on Ben's PC, then packed with `packf.py`. Scrolling plays it.
+- Each site is an `<article class="cap" data-at="...">`; `data-at` is the frame where the camera stops in front of it. A new site needs a new wall in `film.py` and a new render.
+- The film opens on the whole logo, then the halves part and the camera goes through. Its frame 1 is frame 58 of `film.py`.
+- Without scripts, or with reduced motion on, the page shows the first frame and each site as a normal picture.
+
+## The 3D advert
+`video/advert.mp4` and its poster `video/advert.webp` are shown in the 3D ads section. To change it, replace those two files (960x402 or the same shape). Prices for everything, adverts included, are in `assistant/data.js`.

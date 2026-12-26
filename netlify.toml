@@ -101,3 +101,13 @@
   from = "/seo-explained"
   to = "/seo-explained.html"
   status = 200
+
+[[headers]]
+  for = "/film/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/video/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
