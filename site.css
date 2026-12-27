@@ -297,3 +297,4 @@ header{will-change:transform}
 @media (max-width:860px) and (max-height:720px){#process{display:none}.next .rig{width:min(94%,(100svh - 470px)*1.6)}}
 #quick:not([hidden]){display:block}.go-row .btn{padding-inline:20px}
 @media (max-width:860px){.next .rig{width:min(94%,(100svh - 478px)*1.6)}}@media (max-width:860px) and (max-height:720px){.next .rig{width:min(94%,(100svh - 446px)*1.6)}}
+.reel .btn.w{color:#0f132a}

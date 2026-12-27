@@ -11,7 +11,7 @@
   if (glide) document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'), to = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1)); if (!to || e.defaultPrevented) return; e.preventDefault(); history.pushState(null, '', a.hash); travel(to.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(to).scrollMarginTop) || 0)); });
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, ease = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   // the assistant loads once the page is ready, or the moment someone reaches for it
-  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271232'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
+  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271233'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
   addEventListener('load', function () { setTimeout(helper, 2500); }); ['pointerdown', 'keydown'].forEach(function (e) { addEventListener(e, helper, { once: true, passive: true }); });
 
   // out of focus by so many pixels, in steps of two so it's only redrawn when it shows. Slow computers just fade
@@ -163,6 +163,9 @@ if (rig !== rigN) { var g = d < 0 ? ease((a - 0.06) / 0.5) : ease((a - 0.1) / 0.
   var ad = $('#advert'), snd = $('#sound');
   if (ad) {
     var loud = false, still = calm;
+    // the first seconds are black and white, a build-up that needs the sound. Playing quietly, it starts where the colour does, and comes back to there
+    var FROM = 9.3, quiet = function () { if (!loud && ad.currentTime < FROM - 0.3) ad.currentTime = FROM; };
+    ad.loop = false; ad.addEventListener('loadedmetadata', quiet); ad.addEventListener('ended', function () { ad.currentTime = loud ? 0 : FROM; ad.play(); });
     // plays itself while it's on screen. If a phone's saving power or a browser says no, it tries again at the next touch, and tapping the picture always works
     var seen = false, start = function () { if (!seen || still || !ad.paused) return; ad.preload = 'auto'; var p = ad.play(); if (p) p.catch(function () { }); };
     if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (seen) start(); else ad.pause(); }, { threshold: 0.2 }).observe(ad); else { seen = true; start(); }
@@ -171,7 +174,7 @@ if (rig !== rigN) { var g = d < 0 ? ease((a - 0.06) / 0.5) : ease((a - 0.1) / 0.
     var PARTS = [['Product films', 12.3], ['Explainers', 17], ['Website demos', 19.3], ['Social adverts', 22], ['Review videos', 24.5], ['Launches', 26.9], ['Screens and signs', 29.6], ['Logo reveals', 32.4]], parts = $('.parts');
     PARTS.forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.textContent = a[0]; b.onclick = function () { still = false; ad.currentTime = a[1]; ad.play(); var r = $('.reel').getBoundingClientRect(); if (r.top < -r.height * 0.25 || r.bottom > innerHeight + r.height * 0.25) travel(scrollY + r.top - Math.max(64, (innerHeight - r.height) / 2)); }; parts.appendChild(b); });
     ad.addEventListener('timeupdate', function () { var t = ad.currentTime, on = -1; PARTS.forEach(function (a, i) { if (t >= a[1]) on = i; }); if (t > 36) on = -1; $$('button', parts).forEach(function (b, i) { b.classList.toggle('on', i === on); }); });
-    snd.onclick = function () { loud = !loud; still = false; ad.muted = !loud; if (loud) ad.currentTime = 0; ad.play(); snd.textContent = loud ? 'Turn sound off' : 'Play with sound'; if (loud && window.slTrack) slTrack('advert_played'); };
+    snd.onclick = function () { loud = !loud; still = false; ad.muted = !loud; if (loud) ad.currentTime = 0; else quiet(); ad.play(); snd.textContent = loud ? 'Turn sound off' : 'Play with sound'; if (loud && window.slTrack) slTrack('advert_played'); };
   }
 
   /* ---------- after the film ---------- */
