@@ -282,3 +282,4 @@ header{will-change:transform}
 .amt::after{background:linear-gradient(180deg,#fff 22%,#c9d2f6 58%,#8c9ee6 88%)!important}
 /* the first picture is exactly the size of the moving logo that takes over from it */
 .film.on .still{width:100%!important}
+.warm :is(.job,#next,#jump){opacity:.011!important;pointer-events:none!important}.warm-box{position:fixed;inset:0;z-index:0;overflow:hidden;opacity:.011;pointer-events:none;contain:strict}.warm-box>*{position:absolute!important;top:0;left:0;right:0;margin:0!important}

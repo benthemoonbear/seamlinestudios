@@ -11,7 +11,7 @@
   if (glide) document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'), to = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1)); if (!to || e.defaultPrevented) return; e.preventDefault(); history.pushState(null, '', a.hash); travel(to.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(to).scrollMarginTop) || 0)); });
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, ease = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   // the assistant loads once the page is ready, or the moment someone reaches for it
-  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271227'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
+  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271228'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
   addEventListener('load', function () { setTimeout(helper, 2500); }); ['pointerdown', 'keydown'].forEach(function (e) { addEventListener(e, helper, { once: true, passive: true }); });
 
   /* ---------- the menu on small screens ---------- */
@@ -32,37 +32,44 @@
   }
 
   var tall = matchMedia('(max-width:860px) and (orientation:portrait)').matches;
-  function film(cv, name, total, loop) {
-    var wide = loop || !tall, step = 1, KEEP = tall ? 7 : 13, count = Math.ceil(total / step), dir = '/film/' + name + (wide ? '-wide/' : '-tall/'), src = [], bmp = {}, low = [], lq = [], lows = 0, x = cv.getContext('2d'), at = -1, want = 0, begun = false;
-    var url = function (n) { var f = ('00' + (n * step + 1)).slice(-3); return (window.SLfilm && SLfilm[name + (wide ? '-wide/' : '-tall/') + f]) || dir + f + '.webp'; };
+  // where the logo sits inside each picture (across, down, width, height). Only that part is kept, so every picture can stay unpacked at full sharpness
+  var BOX = {
+    big: [171,577,2204,284,167,576,2213,286,163,576,2222,287,158,575,2232,288,154,575,2242,289,149,574,2253,291,144,574,2265,292,140,573,2276,294,135,573,2289,295,129,571,2304,301,123,568,2320,306,117,566,2336,312,110,563,2354,318,103,561,2373,323,95,558,2394,330,87,555,2415,337,78,552,2438,343,69,548,2462,351,59,545,2487,358,48,541,2512,367,37,536,2523,376,24,532,2536,386,11,528,2549,395,0,523,2560,405,0,518,2560,417,0,512,2560,429,0,506,2560,442,0,499,2560,456,0,492,2560,471,0,485,2560,487,0,477,2560,504,0,468,2560,523,0,459,2560,543,0,449,2560,565,0,439,2560,587,0,427,2560,612,0,414,2560,639,0,401,2560,667,0,386,2560,698,0,370,2560,732,0,353,2233,769,0,335,2266,808,0,315,2301,851,0,293,2338,898,0,269,2378,949,0,243,2419,1006,0,213,2462,1070,0,181,2506,1141,0,146,2554,1221,0,107,2560,1309,0,63,2560,1377,0,15,2560,1425,0,0,2560,1440,0,0,2560,1440,0,0,2560,1440,0,0,2560,352,0,0,2560,301,0,0,2560,241,0,0,2560,171,1291,0,1269,86,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4],
+    wide: [128,431,1654,216,124,431,1662,216,121,431,1668,217,118,431,1675,218,114,430,1683,219,111,430,1691,220,108,429,1700,221,104,429,1709,222,101,429,1719,223,96,427,1730,228,92,425,1741,232,87,424,1754,235,82,422,1767,239,76,420,1782,244,70,417,1797,250,64,415,1813,255,58,413,1830,259,51,410,1848,265,43,408,1868,270,35,405,1885,277,27,402,1893,283,17,399,1903,290,7,395,1913,298,0,391,1920,306,0,388,1920,314,0,383,1920,323,0,379,1920,333,0,374,1920,343,0,368,1920,355,0,363,1920,367,0,357,1920,380,0,351,1920,393,0,343,1920,410,0,336,1920,425,0,328,1920,442,0,319,1920,461,0,310,1920,481,0,300,1920,502,0,289,1920,525,0,277,1920,550,0,264,1676,578,0,251,1700,607,0,235,1727,640,0,219,1755,675,0,201,1784,714,0,181,1815,757,0,159,1847,805,0,135,1881,858,0,109,1916,917,0,79,1920,983,0,46,1920,1034,0,10,1920,1070,0,0,1920,1080,0,0,1920,1080,0,0,1920,1080,0,0,1920,265,0,0,1920,227,0,0,1920,182,0,0,1920,129,968,0,952,65,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4],
+    tall: [73,649,660,93,72,649,663,93,69,650,668,93,67,650,670,94,65,650,676,95,63,651,681,95,61,651,685,95,60,651,689,96,58,652,694,96,57,651,698,99,53,651,706,100,50,651,713,101,47,651,720,102,44,650,727,106,43,650,732,108,39,649,741,111,35,649,748,113,32,649,758,115,28,648,767,118,25,647,775,120,21,647,785,121,16,646,794,126,13,645,797,129,7,644,803,133,2,643,808,136,0,643,810,139,0,643,810,140,0,640,810,148,0,638,810,153,0,636,810,158,0,634,810,163,0,632,810,169,0,629,810,177,0,629,810,181,0,624,810,189,0,621,810,198,0,617,810,207,0,614,810,214,0,610,810,225,0,605,810,236,0,599,810,249,0,594,719,262,0,588,730,275,0,583,743,289,0,573,756,309,0,567,768,325,0,556,783,348,0,545,801,374,0,534,810,403,0,523,810,434,0,508,810,469,0,489,810,513,0,469,810,562,0,448,810,616,0,419,810,683,0,388,810,758,0,350,810,850,0,304,810,958,0,249,810,1092,0,180,810,1260,0,92,810,1348,0,0,810,1440,0,0,810,311,0,0,810,196,621,0,172,18,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0,0,4,4] };
+  // large, sharp screens on a computer with the memory for it get a bigger set
+  var reels = {}, big = !window.SLfilm && innerWidth * (window.devicePixelRatio || 1) > 2200 && (navigator.deviceMemory || 8) >= 8 && (navigator.hardwareConcurrency || 4) >= 6 && !(navigator.connection && navigator.connection.saveData);
+  function film(cv, name, count) {
+    var kind = tall ? 'tall' : big ? 'big' : 'wide', key0 = name + '-' + kind, box = BOX[kind], W = tall ? 810 : big ? 2560 : 1920, H = tall ? 1440 : big ? 1440 : 1080, x = cv.getContext('2d'), at = -1, want = 0;
+    var url = function (n) { var f = ('00' + (n + 1)).slice(-3); return (window.SLfilm && SLfilm[key0 + '/' + f]) || '/film/' + key0 + '/' + f + '.webp'; };
     // packed-in frames are unpacked here, because some previews refuse to fetch them; older browsers draw from a plain image
     var get = function (u) { if (u.slice(0, 5) !== 'data:') return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }); return new Promise(function (ok) { var t = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); ok(new Blob([a], { type: 'image/webp' })); }); };
-    var plain = function (b) { return new Promise(function (ok, no) { var i = new Image(), u = URL.createObjectURL(b); i.onload = function () { i.close = function () { URL.revokeObjectURL(u); }; ok(i); }; i.onerror = no; i.src = u; }); };
-    var decode = function (b) { return window.createImageBitmap ? createImageBitmap(b).catch(function () { return plain(b); }) : plain(b); };
-    // rough steps first, then the frames between them, so it can be scrubbed almost at once
-    var order = []; [16, 8, 4, 2, 1].forEach(function (g) { for (var n = 0; n < count; n += g) if (order.indexOf(n) < 0) order.push(n); }); order.splice(1, 0, count - 1);
-    var at0 = function (n) { return loop ? ((n % count) + count) % count : n; }, gap = function (a, b) { var d = Math.abs(a - b); return loop ? Math.min(d, count - d) : d; };
-    function near(n) { for (var d = 0; d < count; d++) { if (src[at0(n - d)]) return at0(n - d); if (src[at0(n + d)]) return at0(n + d); } return -1; }
-    // phones wait for the first touch or scroll before unpacking, so the page itself loads first
-    var touched = scrollY > 5; if (!touched) ['touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(function (e) { addEventListener(e, function () { if (!touched) { touched = true; small(); } }, { once: true, passive: true }); });
-    // every frame also keeps a small, already unpacked copy, so however fast it's scrolled the right one is there at once; the sharp one takes over as soon as it's ready
-    function small() { if ((tall && !touched) || lows > 1 || !lq.length || !window.createImageBitmap) return; var gapTo = function (n) { return gap(n, want); }; lq.sort(function (a, b) { return gapTo(a) - gapTo(b); }); var n = lq.shift(); lows++; createImageBitmap(src[n], { resizeWidth: tall ? 324 : 800, resizeQuality: 'medium' }).then(function (b) { low[n] = b; if (n === want) draw(); }, function () { lq = []; }).then(function () { lows--; small(); }); small(); }
-    // only the frames round the playhead stay decoded
-    function keep(n) { Object.keys(bmp).forEach(function (k) { if (gap(+k, n) > KEEP) { if (bmp[k].close) bmp[k].close(); delete bmp[k]; } }); for (var d = 0; d <= (tall ? 5 : 9); d++) [at0(n + d), at0(n - d)].forEach(function (m) { if (src[m] && !bmp[m]) { bmp[m] = {}; decode(src[m]).then(function (b) { if (gap(m, want) > KEEP) { b.close(); delete bmp[m]; return; } bmp[m] = b; draw(); }, function () { delete bmp[m]; }); } }); }
+    var plain = function (b) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok({ i: i, x: 0, y: 0, w: W, h: H }); }; i.onerror = no; i.src = URL.createObjectURL(b); }); };
+    var decode = function (b, n) { var q = box.slice(n * 4, n * 4 + 4); return window.createImageBitmap ? createImageBitmap(b, q[0], q[1], q[2], q[3]).then(function (i) { return { i: i, x: q[0], y: q[1], w: q[2], h: q[3] }; }).catch(function () { return plain(b); }) : plain(b); };
+    // the opening and the foot of the page show the same film, so they share one set of pictures
+    var R = reels[key0] || (reels[key0] = { pic: [], draws: [], begun: false }), pic = R.pic;
+    function near(n) { for (var d = 0; d < count; d++) { if (pic[n - d]) return n - d; if (pic[n + d]) return n + d; } return -1; }
     // while it moves, neighbouring frames melt into each other; when it stops, it settles on one clean frame
     var mix = 0, shown = '', rest, tick = 0, pace = 16, melt = !tall; // phones have every frame, so they need no melting; on a machine that can't keep up, frames go back to being shown whole
     function draw() {
-      var n = near(want); if (n < 0) return; var pic = function (k) { return bmp[k] && bmp[k].width ? bmp[k] : low[k]; }, b = pic(n);
-      if (!b) { for (var d = 1; d < 12; d++) { var l = at0(n - d), g = at0(n + d); if (pic(l)) { n = l; break; } if (pic(g)) { n = g; break; } } b = pic(n); if (!b) return; }
-      var o = n === want && mix ? pic(at0(n + (mix > 0 ? 1 : -1))) : null, m = o ? Math.round(Math.abs(mix) * 32) / 32 : 0, key = n + '|' + (m ? mix > 0 : '') + m + '|' + b.width + '|' + (o ? o.width : ''); if (key === shown) return; shown = key; at = n;
-      var W = tall && !loop ? 810 : 1920, H = tall && !loop ? 1440 : 1080; if (cv.width !== W) { cv.width = W; cv.height = H; }
-      x.globalAlpha = 1; x.clearRect(0, 0, W, H); x.drawImage(b, 0, 0, W, H); if (m) { x.globalAlpha = m; x.drawImage(o, 0, 0, W, H); x.globalAlpha = 1; }
+      var n = near(want); if (n < 0) return; var b = pic[n], o = n === want && mix ? pic[n + (mix > 0 ? 1 : -1)] : null, m = o ? Math.round(Math.abs(mix) * 32) / 32 : 0, key = n + '|' + (m ? mix > 0 : '') + m; if (key === shown) return; shown = key; at = n;
+      if (cv.width !== W) { cv.width = W; cv.height = H; }
+      x.globalAlpha = 1; x.clearRect(0, 0, W, H); x.drawImage(b.i, b.x, b.y, b.w, b.h); if (m) { x.globalAlpha = m; x.drawImage(o.i, o.x, o.y, o.w, o.h); x.globalAlpha = 1; }
       if (!cv.classList.contains('in')) { cv.classList.add('in'); cv.previousElementSibling.style.visibility = 'hidden'; }
     }
-    function go2(v) { var n = Math.round(v), p = want, t = performance.now(), dt = t - tick; tick = t; if (dt < 120) { pace += (dt - pace) * 0.06; if (pace > 25) melt = false; } mix = melt ? v - n : 0; if (!loop) n = clamp(n, 0, count - 1); want = at0(n); if (want !== p || at < 0) { var m = near(want); if (m >= 0) keep(m); } draw(); clearTimeout(rest); if (mix) rest = setTimeout(settle, 110); }
+    R.draws.push(function (n) { if (Math.abs(n - want) <= Math.abs(at - want) || at < 0 || Math.abs(n - want) < 2) draw(); });
+    function go2(v) { var n = clamp(Math.round(v), 0, count - 1), t = performance.now(), dt = t - tick; tick = t; if (dt < 120) { pace += (dt - pace) * 0.06; if (pace > 25) melt = false; } mix = melt ? v - n : 0; want = n; draw(); clearTimeout(rest); if (mix) rest = setTimeout(settle, 110); }
     function settle() { mix *= 0.72; if (Math.abs(mix) < 0.02) mix = 0; draw(); if (mix) rest = requestAnimationFrame(settle); }
-    function load() { if (begun) return; begun = true; var q = order.slice(), lane = function () { var n = q.shift(); if (n === undefined) return; get(url(n)).then(function (b) { src[n] = b; if (gap(n, want) < 17) { keep(near(want)); } if (cv.id === 'screen') { lq.push(n); small(); } }).catch(function () { }).then(lane); }; for (var i = 0; i < 5; i++) lane(); }
-    return { load: load, frame: function (n) { cancelAnimationFrame(rest); go2(n / step); } };
+    // rough steps first, then the frames between them, nearest the scroll first. Phones wait for the first touch before unpacking more than the opening picture, so the page itself loads first
+    function load() {
+      if (R.begun) { draw(); return; } R.begun = true;
+      var blobs = {}, order = [], busy = 0, lanes = tall ? 2 : 3, touched = !tall || scrollY > 5; [16, 8, 4, 2, 1].forEach(function (g) { for (var n = 0; n < count; n += g) if (order.indexOf(n) < 0) order.push(n); });
+      var rank = {}; order.forEach(function (n, i) { rank[n] = i; });
+      var unpack = function () { if (busy >= lanes) return; var k = Object.keys(blobs); if (!touched) k = k.filter(function (n) { return +n === 0; }); if (!k.length) return; k.sort(function (a, b) { var p = Math.abs(a - want) < 7, q = Math.abs(b - want) < 7; return p !== q ? (p ? -1 : 1) : rank[a] - rank[b]; }); var n = +k[0], b = blobs[n]; delete blobs[n]; busy++; decode(b, n).then(function (p) { pic[n] = p; R.draws.forEach(function (f) { f(n); }); }, function () { }).then(function () { busy--; unpack(); }); unpack(); };
+      if (!touched) ['touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(function (e) { addEventListener(e, function () { touched = true; unpack(); }, { once: true, passive: true }); });
+      var q = order.slice(), lane = function () { var n = q.shift(); if (n === undefined) return; get(url(n)).then(function (b) { blobs[n] = b; unpack(); }).catch(function () { }).then(lane); }; for (var i = 0; i < 6; i++) lane();
+    }
+    return { load: load, frame: function (n) { cancelAnimationFrame(rest); go2(n); } };
   }
   /* ---------- the stage: the metal logo opens on to the work, each client's site comes past, and then it's your turn ---------- */
   var reel = $('#film'), head = $('#topbar'), words = $('#open'), jump = $('#jump'), next = $('#next'), cv = $('#screen'), jobs = $$('.job'), rigs = jobs.map(function (j) { return $('.rig', j); }), says = jobs.map(function (j) { return $('.say', j); }), FN = 71;
@@ -77,7 +84,7 @@
     var place = function (rig, say, d, grow) {
       var a = Math.abs(d); if (a > 0.985) { rig.style.visibility = 'hidden'; show(say, 0); return; }
       // the one leaving goes out of focus and is gone before the next one's words come up
-      if (rig !== rigN) { var g = d < 0 ? ease((a - 0.06) / 0.5) : 0, bl = Math.round(g * 9) * 2; rig.style.opacity = (1 - g).toFixed(3); if (rig._bl !== bl) { rig._bl = bl; rig.style.filter = bl ? 'blur(' + bl + 'px)' : ''; } if (g > 0.99) { rig.style.visibility = 'hidden'; show(say, 0); return; } }
+      if (rig !== rigN) { var g = d < 0 ? ease((a - 0.06) / 0.5) : 0, bl = lite() ? 0 : Math.round(g * 9) * 2; rig.style.opacity = (1 - g).toFixed(3); if (rig._bl !== bl) { rig._bl = bl; rig.style.filter = bl ? 'blur(' + bl + 'px)' : ''; } if (g > 0.99) { rig.style.visibility = 'hidden'; show(say, 0); return; } }
       rig.style.visibility = 'visible'; rig.style.transform = 'translate3d(' + (d * (phone ? 108 : 74)).toFixed(2) + 'vw,0,0) scale(' + (lite() && grow === 1 ? 1 : (1 - a * 0.16) * grow).toFixed(4) + ')'; show(say, clamp(1 - a * (d < 0 ? 7 : 2.7), 0, 1), 'translate3d(0,' + (d * 60).toFixed(1) + 'px,0)');
     };
     var lite = function () { return window.SLsky && SLsky.lite; }, setv = function (e, k, v) { if (e['_' + k] !== v) { e['_' + k] = v; e.style.setProperty(k, v); } };
@@ -99,6 +106,8 @@
     };
     window.SLdraw = draw; var woken = false, ready = function () { if (woken) return; woken = true; reel.classList.add('awake'); F.load(); draw(); var unpack = function () { var q = $$('.job img, #rig img, .yours img'), one = function () { var i = q.shift(); if (!i) return; i.loading = 'eager'; var nx = function () { setTimeout(one, 30); }; if (i.decode) i.decode().then(nx, nx); else nx(); }; one(); }; if (phone && scrollY < 5) addEventListener('scroll', function () { setTimeout(unpack, 200); }, { once: true, passive: true }); else setTimeout(unpack, 250); }; draw(); var soon = function () { if (scrollY > 4) ready(); else { setTimeout(ready, 900); addEventListener('scroll', ready, { once: true, passive: true }); addEventListener('touchstart', ready, { once: true, passive: true }); } }; if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
     tabs.forEach(function (b, i) { b.onclick = function () { goto(i); }; });
+    // the places the run-through visits: each site settled, one going out of focus by degrees, and the offer
+    window.SLwarm = { steps: [0.75].concat([0.2, 0.62, 0.68, 0.72, 0.76, 0.8, 0.86, 1.2, 1.72, 2.2, 2.56, 2.64, 2.72, 2.8, 2.9, C].map(function (v) { return A + J * v; }), [0.3, 0.55, 0.8].map(function (v) { return A + J * C + HOLD * v; })), at: function (p) { stage.classList.add('warm'); var k = now.p, sky = window.SLsky && [SLsky.x, SLsky.y, SLsky.p, SLsky.a]; if (p > len && window.SLhold) SLhold((p - len) / HOLD); now.p = Math.min(1, p / len); draw(); now.p = k; F.frame(0); cv.style.display = ''; cv._off = 0; var fit0 = Math.min(1, stage.clientWidth / stage.clientHeight / (16 / 9)); cv.style.transform = fit0 > 0.9999 ? 'none' : 'scale(' + fit0.toFixed(4) + ')'; show(words, 1, 'none'); if (sky) { SLsky.x = sky[0]; SLsky.y = sky[1]; SLsky.p = sky[2]; SLsky.a = sky[3]; } }, end: function () { stage.classList.remove('warm'); if (window.SLhold && now.p < 1) SLhold(0); draw(); } };
     gs.to(now, { p: 1, ease: 'none', onUpdate: draw, scrollTrigger: { trigger: reel, start: 'top top', end: function () { return '+=' + run(); }, invalidateOnRefresh: true, scrub: phone ? 0.06 : true } });
     addEventListener('resize', draw);
     // then the screen holds while scrolling takes it from brief to launch
@@ -193,8 +202,9 @@ addEventListener('scroll', bar, { passive: true }); bar();
     // whatever the advert is showing spills into the room, and its file is fetched a little before it's needed
     if (window.IntersectionObserver) new IntersectionObserver(function (e, me) {
       if (!e[0].isIntersecting) return; me.disconnect(); ad.preload = 'auto'; if (!window.SLsky || SLsky.weak) return;
-      var one = document.createElement('canvas'); one.width = one.height = 2; var ctx = one.getContext('2d', { willReadFrequently: true });
-      setInterval(function () { var r = grow.getBoundingClientRect(); if (r.top > innerHeight * 0.8 || r.bottom < innerHeight * 0.3 || ad.readyState < 2) { SLsky.film = [0, 0, 0]; return; } try { ctx.drawImage(ad, 0, 0, 2, 2); var d = ctx.getImageData(0, 0, 2, 2).data; SLsky.film = [0, 1, 2].map(function (n) { return (d[n] + d[n + 4] + d[n + 8] + d[n + 12]) / 1020 * 0.55; }); } catch (x) { } }, 180);
+      // its colours, four a second, worked out beforehand: reading them off the playing video would make the page stumble
+      var COL = '22233344444444444444433322222222222222222211111111111111111111111111111111111111111111111111111111111111122211100000022322422433422412333422322411300211111122533633633633633634734623523523423433533511211411332643743743743843844954a55b32723634734844844844845845934924a35a35b46b44b35b44a45b45b55c67e53853853853753753753754765832744755855855855955955966a66b22522422422433623623622622756d56d001001012113124225225225225225236336236236225225225225225225225225225225225225225225225225225235225124001000111112112122122223223223223223223223223223223223223223112111000', at = function (i, n) { return parseInt(COL[clamp(i, 0, COL.length / 3 - 1) * 3 + n], 16) / 15 * 0.55; };
+      setInterval(function () { var r = grow.getBoundingClientRect(); if (r.top > innerHeight * 0.8 || r.bottom < innerHeight * 0.3 || ad.readyState < 2) { SLsky.film = [0, 0, 0]; return; } var t = ad.currentTime * 4, i = Math.floor(t), k = t - i; SLsky.film = [0, 1, 2].map(function (n) { return at(i, n) * (1 - k) + at(i + 1, n) * k; }); }, 180);
     }, { rootMargin: '150% 0px' }).observe(grow);
     // their homepage never leaves: the screen from the offer glides across, straightens up and becomes the one they build on
     var pr = $('#pricing'), ys = $('.yours'), scr = $('.scr', ys), oScr = $('.scr', rigN), oView = 0, G = {}, flyOn = reel.classList.contains('on');
@@ -239,6 +249,24 @@ addEventListener('scroll', bar, { passive: true }); bar();
     ST.create({ trigger: '.foot', start: 'top 250%', once: true, onEnter: function () { (window.requestIdleCallback || setTimeout)(function () { L = film(last27, 'logo', FN); L.load(); end(); }); } });
     gs.to(last, { f: 0, ease: 'none', onUpdate: end, scrollTrigger: { trigger: '.close', start: 'top 92%', end: 'max', scrub: LAG } });
     addEventListener('load', function () { ST.refresh(); });
+    // the first time a graphics card meets an effect it stops to prepare it. So while the logo is still sitting there, every effect
+    // is run through once at next to no opacity, and nothing has to be prepared in the middle of a scroll
+    if (!phone && reel.classList.contains('on')) {
+      var rehearse = function () {
+        removeEventListener('pointermove', rehearse); if (scrollY > 4 || !window.SLwarm || lite()) return;
+        var box = document.createElement('main'), stop = false, q = SLwarm.steps.slice(), n = 0, end2 = function () { if (stop) return; stop = true; removeEventListener('scroll', end2); SLwarm.end(); box.remove(); };
+        box.className = 'warm-box'; box.setAttribute('aria-hidden', 'true'); box.inert = true;
+        ['#pricing', '#ads', '#about', '#faq', '#contact', '.foot'].forEach(function (k) { var e = $(k); if (!e) return; e = e.cloneNode(true); $$('video,canvas,script', e).forEach(function (v) { v.remove(); }); $$('[name]', e).forEach(function (v) { v.removeAttribute('name'); }); $$('[style]', e).forEach(function (v) { v.style.opacity = ''; v.style.translate = ''; v.style.visibility = ''; }); $$('h2,p,button', e).forEach(function (v, i) { if (i % 3 === 0) v.style.opacity = 0.5; });
+          if (k === '#pricing') { e.classList.add('flying'); var c = $('.yours .scr', e); if (c) { c.style.transform = 'perspective(1500px) rotateY(-5deg) rotateX(1deg) scale(.7)'; c.style.clipPath = 'inset(0 0 10px 0 round 10px)'; } } box.appendChild(e); });
+        addEventListener('scroll', end2, { passive: true }); var parts = [].slice.call(box.children), y = 0;
+        // one thing at a time, so even this is never felt
+        (function next() { if (stop) return; if (scrollY > 4) return end2(); if (n++ % 2) return requestAnimationFrame(next); if (q.length) { SLwarm.at(q.shift()); return requestAnimationFrame(next); }
+          if (!box.parentNode) { SLwarm.end(); document.body.appendChild(box); parts.forEach(function (e) { e._h = e.offsetHeight; }); }
+          var more = false; parts.forEach(function (e) { e.style.transform = 'translateY(' + -y + 'px)'; if (e._h - y > innerHeight) more = true; }); y += innerHeight * 0.8; if (more && y < innerHeight * 5) return requestAnimationFrame(next); setTimeout(end2, 60);
+        })();
+      };
+      setTimeout(function () { addEventListener('pointermove', rehearse, { passive: true }); }, 1300);
+    }
   }
 
   /* ---------- pricing: build your own ---------- */

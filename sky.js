@@ -10,7 +10,7 @@
   var gl = null; try { var spare = !/[?&]flat/.test(location.search) && (window.OffscreenCanvas ? able(new OffscreenCanvas(1, 1).getContext('webgl', opts)) : true); if (spare) { gl = cv.getContext('webgl', opts); if (!able(gl)) gl = null; } } catch (e) { }
   if (!gl) S.weak = true;
   // a browser that owns up to having no graphics card gets the lighter page at once; one that only blocks 3D is timed while the logo opens, and keeps the full page if it's quick enough
-  S.lite = false; var root = document.documentElement, lighten = function () { S.lite = true; root.classList.add('lite'); }, tm = 0, tn = 0;
+  S.lite = false; var root = document.documentElement, lighten = function () { S.lite = true; root.classList.add('lite'); }, tm = 0, tn = 0, y0 = 0;
   if (!gl && !small) { try { var g2 = window.OffscreenCanvas && new OffscreenCanvas(1, 1).getContext('webgl'); if (g2 && !able(g2)) lighten(); } catch (e) { } }
   var V = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', F = [
     'precision highp float;uniform vec2 r,q;uniform float t,p,s;uniform vec3 f;',
@@ -62,7 +62,7 @@
   }
   function frame(t) {
     if (!on) return; requestAnimationFrame(frame); if (document.hidden || t - last < (still > 40 && gl ? 45 : 5)) return;
-    var dt = t - last; last = t; if (!gl && !S.lite && stage && scrollY > 4 && scrollY < innerHeight * 0.9 && dt < 250) { if (dt > 22) tm++; if (++tn > 40 && tm / tn > 0.55) lighten(); } var g = aim(), mv = 0; for (var n = 0; n < 4; n++) { var dd = (g[n] - now[n]) * Math.min(1, dt / 190); now[n] += dd; mv += Math.abs(dd); }
+    var dt = t - last; last = t; if (!S.lite && !small && stage && scrollY > 4 && scrollY < stage.offsetTop + stage.offsetHeight && dt < 250 && Math.abs(scrollY - y0) > 1) { tm = tm * 0.95 + (dt > 22 ? 1 : 0) * 0.05; if (++tn > (gl ? 45 : 16) && tm > (gl ? 0.6 : 0.42)) lighten(); } y0 = scrollY; var g = aim(), mv = 0; for (var n = 0; n < 4; n++) { var dd = (g[n] - now[n]) * Math.min(1, dt / 190); now[n] += dd; mv += Math.abs(dd); }
     for (n = 0; n < 3; n++) { dd = (S.film[n] - film[n]) * Math.min(1, dt / 260); film[n] += dd; mv += Math.abs(dd); }
     still = mv < 0.0006 ? still + 1 : 0; if (still > 40 && (small || calm || !gl)) return; // phones rest when the page does
     paint(t); if (gl && ++seen > 40 && dt < 70) { slow += (dt - slow) * 0.05; if (slow > 30 && still < 40 && scale > 0.6) { scale *= 0.7; slow = 16; seen = 0; measure(); paint(t); } }
