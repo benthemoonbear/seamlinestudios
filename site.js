@@ -11,7 +11,7 @@
   if (glide) document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'), to = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1)); if (!to || e.defaultPrevented) return; e.preventDefault(); history.pushState(null, '', a.hash); travel(to.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(to).scrollMarginTop) || 0)); });
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, ease = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   // the assistant loads once the page is ready, or the moment someone reaches for it
-  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271234'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
+  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271235'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
   addEventListener('load', function () { setTimeout(helper, 2500); }); ['pointerdown', 'keydown'].forEach(function (e) { addEventListener(e, helper, { once: true, passive: true }); });
 
   // out of focus by so many pixels, in steps of two so it's only redrawn when it shows. Slow computers just fade
@@ -69,12 +69,12 @@
 if (rig !== rigN) { var g = d < 0 ? ease((a - 0.06) / 0.5) : ease((a - 0.1) / 0.66); rig.style.opacity = (1 - g).toFixed(3); soft(rig, Math.max(g * 18, rig._in || 0)); if (d < 0 && g > 0.99) { rig.style.visibility = 'hidden'; show(say, 0); return; } } else { var gn = d > 0 ? ease((a - 0.1) / 0.66) : 0; soft(rig, gn * 18); rig._o = 1 - gn; rig.style.opacity = rig._o.toFixed(3); }
       rig.style.visibility = 'visible'; rig.style.transform = 'translate3d(' + (d * (phone ? 62 : 40)).toFixed(2) + 'vw,0,0) scale(' + (lite() && grow === 1 ? 1 : (1 - a * 0.16) * grow).toFixed(4) + ')'; show(say, clamp(1 - a * (d < 0 ? 7 : 2.7), 0, 1), 'translate3d(0,' + (d * 60).toFixed(1) + 'px,0)'); soft(say, clamp(a * (d < 0 ? 7 : 2.7), 0, 1) * 12);
     };
-    var lite = function () { return window.SLsky && SLsky.lite; }, setv = function (e, k, v) { if (e['_' + k] !== v) { e['_' + k] = v; e.style.setProperty(k, v); } };
+    var topF = $('#top-f'), lite = function () { return window.SLsky && SLsky.lite; }, setv = function (e, k, v) { if (e['_' + k] !== v) { e['_' + k] = v; e.style.setProperty(k, v); } };
     var turn = function (rig, d) { if (lite()) return; rig.style.setProperty('--ry', (-11 - d * 44).toFixed(2) + 'deg'); rig.style.setProperty('--rx', (3 + Math.abs(d) * 7).toFixed(2) + 'deg'); rig.style.setProperty('--z', Math.min(1, 0.16 + Math.abs(d) * 1.3).toFixed(3)); };
     var longs, draw = function () {
       var p = now.p * len, f = clamp(p / A, 0, 1) * (FN - 1) + rise.f, s = clamp((p - A) / J, 0, C), k = Math.min(C, Math.floor(s)), pos = k + ease((s - k - 0.48) / 0.52), longs = longs || jobs.map(function (j) { return $('.pg img', j); });
       if (f < FN - 0.5) { F.frame(f); if (cv._off !== 0) { cv._off = 0; cv.style.display = ''; } } else if (cv._off !== 1) { cv._off = 1; cv.style.display = 'none'; }
-      var o = 1 - ease((f - rise.f - 2) / 18); show(words, o, 'translate3d(0,' + ((1 - o) * 46).toFixed(1) + 'px,0)'); soft(words, (1 - o) * 14); rigs[0]._in = p < A ? (1 - ease((f - 40) / 22)) * 16 : 0;
+      var o = 1 - ease((f - rise.f - 2) / 18); show(words, o, 'translate3d(0,' + ((1 - o) * 46).toFixed(1) + 'px,0)'); soft(words, (1 - o) * 14); var tv = p < A ? 1 - ease((f - rise.f - 6) / 34) : 0; if (topF && topF._v !== tv) { topF._v = tv; topF.style.opacity = tv.toFixed(3); topF.style.visibility = tv ? '' : 'hidden'; soft(topF, (1 - tv) * 16); } rigs[0]._in = p < A ? (1 - ease((f - 40) / 22)) * 16 : 0;
       // the first site is waiting behind the logo and comes through the gap
       var e = phone ? ease((f - 39) / 32) : ease((f - 37) / 27); jobs.forEach(function (j, i) { var d = i - pos; if (Math.abs(d) < 1) turn(rigs[i], d); place(rigs[i], says[i], d, i ? 1 : 0.3 + 0.7 * e); if (!i && p < A) { rigs[0].style.transform = 'translate3d(' + (phone ? 0 : (e - 1) * 21).toFixed(2) + 'vw,' + (phone ? (e - 1) * 22 : (1 - e) * 9).toFixed(2) + 'svh,0) ' + rigs[0].style.transform; rigs[0].style.opacity = ease((f - 37) / 7).toFixed(3); var so = ease((f - (phone ? 63 : 56)) / (phone ? 7 : 14)); show(says[0], so); soft(says[0], (1 - so) * 12); } });
       // while a client is centre stage, their real page scrolls inside the screen
@@ -175,11 +175,14 @@ if (rig !== rigN) { var g = d < 0 ? ease((a - 0.06) / 0.5) : ease((a - 0.1) / 0.
     PARTS.forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.textContent = a[0]; b.onclick = function () { still = false; ad.currentTime = a[1]; ad.play(); var r = $('.reel').getBoundingClientRect(); if (r.top < -r.height * 0.25 || r.bottom > innerHeight + r.height * 0.25) travel(scrollY + r.top - Math.max(64, (innerHeight - r.height) / 2)); }; parts.appendChild(b); });
     ad.addEventListener('timeupdate', function () { var t = ad.currentTime, on = -1; PARTS.forEach(function (a, i) { if (t >= a[1]) on = i; }); if (t > 36) on = -1; $$('button', parts).forEach(function (b, i) { b.classList.toggle('on', i === on); }); });
     snd.onclick = function () { loud = !loud; still = false; ad.muted = !loud; if (loud) ad.currentTime = 0; else quiet(); ad.play(); snd.textContent = loud ? 'Turn sound off' : 'Play with sound'; if (loud && window.slTrack) slTrack('advert_played'); };
-    // the same film from the top of the page: a small silent loop that opens the whole thing with sound, without moving the showcase
-    var fb = $('#film-b'), pl = $('#player'); if (fb && pl && pl.showModal) {
-      var peek = $('video', fb), play = function () { if (!calm && !pl.open && scrollY < innerHeight * 0.7 && !document.hidden) { var p = peek.play(); if (p) p.catch(function () { }); } else peek.pause(); };
-      fb.hidden = false; var ready = function () { setTimeout(function () { peek.src = '/video/film-loop.mp4'; play(); }, 1600); }; if (document.readyState === 'complete') ready(); else addEventListener('load', ready);
-      var near = true; addEventListener('scroll', function () { var n = scrollY < innerHeight * 0.7; if (n !== near) { near = n; play(); } }, { passive: true });
+    // the film fills the opening behind the logo, silently. The button opens the whole thing with sound, and the showcase stays where it is
+    var fb = $('#film-b'), pl = $('#player'), tf = $('#top-f'); if (fb && pl && pl.showModal) {
+      var peek = $('video', tf), slow = navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || '')), near = scrollY < innerHeight;
+      var play = function () { if (peek.src && !pl.open && near && !document.hidden) { var p = peek.play(); if (p) p.catch(function () { }); } else peek.pause(); };
+      fb.hidden = false; peek.addEventListener('playing', function () { tf.classList.add('in'); }, { once: true });
+      // it comes up when the stage light would, once the page itself has loaded. Slow connections and people who prefer less movement keep the plain stage
+      if (!calm && !slow) { var ready = function () { setTimeout(function () { peek.src = phone ? '/video/top-film-phone.mp4' : peek.canPlayType('video/mp4; codecs="av01.0.08M.10"') === 'probably' ? '/video/top-film-av1.mp4' : '/video/top-film.mp4'; play(); }, Math.max(0, 900 - performance.now())); }; if (document.readyState === 'complete') ready(); else addEventListener('load', ready); }
+      addEventListener('scroll', function () { var n = scrollY < innerHeight; if (n !== near) { near = n; play(); } }, { passive: true }); document.addEventListener('visibilitychange', play); addEventListener('touchend', function () { if (near && peek.paused) play(); }, { passive: true });
       fb.onclick = function () { var v = document.createElement('video'); v.controls = true; v.playsInline = true; v.poster = ad.poster; v.innerHTML = ad.innerHTML; pl.appendChild(v); pl.showModal(); document.documentElement.style.overflow = 'hidden'; if (glide) glide.stop(); play(); v.play().catch(function () { }); v.onended = function () { pl.close(); }; if (window.slTrack) slTrack('film_opened'); };
       pl.addEventListener('click', function (e) { if (e.target === pl || e.target.closest('.menu-x')) pl.close(); });
       pl.addEventListener('close', function () { var v = $('video', pl); if (v) { v.pause(); v.remove(); } document.documentElement.style.overflow = ''; if (glide) glide.start(); play(); fb.focus({ preventScroll: true }); });
