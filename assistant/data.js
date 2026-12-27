@@ -3,8 +3,8 @@ window.SEAMLINE = {
   // Free Google PageSpeed key, restricted to this domain. Empty = site checks are passed to Ben instead.
   pagespeedKey: '',
   prices: {
-    uk: { cur: '£', landing: 195, page: 45, about: 30, gallery: 35, services: 45, blog: 60, language: 80, logo: 95, calendar: 120, motion: 150, shop: 250, film: 450, advert: 350, mo: 12, yr: 120, tld: '.co.uk' },
-    us: { cur: '$', landing: 295, page: 65, about: 45, gallery: 50, services: 65, blog: 95, language: 120, logo: 145, calendar: 175, motion: 225, shop: 395, film: 650, advert: 495, mo: 15, yr: 150, tld: '.com' }
+    uk: { cur: '£', landing: 195, page: 45, about: 30, gallery: 35, services: 45, blog: 60, language: 80, logo: 95, calendar: 120, motion: 150, shop: 250, film: 450, advert: 295, mo: 12, yr: 120, tld: '.co.uk' },
+    us: { cur: '$', landing: 295, page: 65, about: 45, gallery: 50, services: 65, blog: 95, language: 120, logo: 145, calendar: 175, motion: 225, shop: 395, film: 650, advert: 425, mo: 15, yr: 150, tld: '.com' }
   },
 
   // everything the price calculator and the assistant can add, smallest job first. Each price is under the same name above
