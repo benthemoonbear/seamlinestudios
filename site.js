@@ -33,7 +33,7 @@
 
   var tall = matchMedia('(max-width:860px) and (orientation:portrait)').matches;
   function film(cv, name, total, loop) {
-    var wide = loop || !tall, step = 1, KEEP = tall ? 7 : 9, count = Math.ceil(total / step), dir = '/film/' + name + (wide ? '-wide/' : '-tall/'), src = [], bmp = {}, x = cv.getContext('2d'), at = -1, want = 0, begun = false;
+    var wide = loop || !tall, step = 1, KEEP = tall ? 7 : 13, count = Math.ceil(total / step), dir = '/film/' + name + (wide ? '-wide/' : '-tall/'), src = [], bmp = {}, x = cv.getContext('2d'), at = -1, want = 0, begun = false;
     var url = function (n) { var f = ('00' + (n * step + 1)).slice(-3); return (window.SLfilm && SLfilm[name + (wide ? '-wide/' : '-tall/') + f]) || dir + f + '.webp'; };
     // packed-in frames are unpacked here, because some previews refuse to fetch them; older browsers draw from a plain image
     var get = function (u) { if (u.slice(0, 5) !== 'data:') return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }); return new Promise(function (ok) { var t = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); ok(new Blob([a], { type: 'image/webp' })); }); };
@@ -44,7 +44,7 @@
     var at0 = function (n) { return loop ? ((n % count) + count) % count : n; }, gap = function (a, b) { var d = Math.abs(a - b); return loop ? Math.min(d, count - d) : d; };
     function near(n) { for (var d = 0; d < count; d++) { if (src[at0(n - d)]) return at0(n - d); if (src[at0(n + d)]) return at0(n + d); } return -1; }
     // only the frames round the playhead stay decoded
-    function keep(n) { Object.keys(bmp).forEach(function (k) { if (gap(+k, n) > KEEP) { if (bmp[k].close) bmp[k].close(); delete bmp[k]; } }); for (var d = 0; d <= 5; d++) [at0(n + d), at0(n - d)].forEach(function (m) { if (src[m] && !bmp[m]) { bmp[m] = {}; decode(src[m]).then(function (b) { if (gap(m, want) > KEEP) { b.close(); delete bmp[m]; return; } bmp[m] = b; draw(); }, function () { delete bmp[m]; }); } }); }
+    function keep(n) { Object.keys(bmp).forEach(function (k) { if (gap(+k, n) > KEEP) { if (bmp[k].close) bmp[k].close(); delete bmp[k]; } }); for (var d = 0; d <= (tall ? 5 : 9); d++) [at0(n + d), at0(n - d)].forEach(function (m) { if (src[m] && !bmp[m]) { bmp[m] = {}; decode(src[m]).then(function (b) { if (gap(m, want) > KEEP) { b.close(); delete bmp[m]; return; } bmp[m] = b; draw(); }, function () { delete bmp[m]; }); } }); }
     // while it moves, neighbouring frames melt into each other; when it stops, it settles on one clean frame
     var mix = 0, shown = '', rest, tick = 0, pace = 16, melt = !tall; // phones have every frame, so they need no melting; on a machine that can't keep up, frames go back to being shown whole
     function draw() {
@@ -72,25 +72,26 @@
     // d is how far a screen is from centre stage: 1 is waiting on the right, -1 has gone past on the left
     var place = function (rig, say, d, grow) {
       var a = Math.abs(d); if (a > 0.985) { rig.style.visibility = 'hidden'; show(say, 0); return; }
-      rig.style.visibility = 'visible'; rig.style.transform = 'translate3d(' + (d * (phone ? 108 : 74)).toFixed(2) + 'vw,0,0) scale(' + ((1 - a * 0.16) * grow).toFixed(4) + ')'; show(say, clamp(1 - a * 2.7, 0, 1), 'translate3d(0,' + (d * 60).toFixed(1) + 'px,0)');
+      rig.style.visibility = 'visible'; rig.style.transform = 'translate3d(' + (d * (phone ? 108 : 74)).toFixed(2) + 'vw,0,0) scale(' + (lite() && grow === 1 ? 1 : (1 - a * 0.16) * grow).toFixed(4) + ')'; show(say, clamp(1 - a * 2.7, 0, 1), 'translate3d(0,' + (d * 60).toFixed(1) + 'px,0)');
     };
-    var turn = function (rig, d) { rig.style.setProperty('--ry', (-11 - d * 44).toFixed(2) + 'deg'); rig.style.setProperty('--rx', (3 + Math.abs(d) * 7).toFixed(2) + 'deg'); rig.style.setProperty('--z', Math.min(1, 0.16 + Math.abs(d) * 1.3).toFixed(3)); };
+    var lite = function () { return window.SLsky && SLsky.lite; }, setv = function (e, k, v) { if (e['_' + k] !== v) { e['_' + k] = v; e.style.setProperty(k, v); } };
+    var turn = function (rig, d) { if (lite()) return; rig.style.setProperty('--ry', (-11 - d * 44).toFixed(2) + 'deg'); rig.style.setProperty('--rx', (3 + Math.abs(d) * 7).toFixed(2) + 'deg'); rig.style.setProperty('--z', Math.min(1, 0.16 + Math.abs(d) * 1.3).toFixed(3)); };
     var longs, draw = function () {
       var p = now.p * len, f = clamp(p / A, 0, 1) * (FN - 1) + rise.f, s = clamp((p - A) / J, 0, C), k = Math.min(C, Math.floor(s)), pos = k + ease((s - k - 0.48) / 0.52), longs = longs || jobs.map(function (j) { return $('.pg img', j); });
-      if (f < FN - 0.5) { F.frame(f); cv.style.visibility = ''; } else cv.style.visibility = 'hidden';
+      if (f < FN - 0.5) { F.frame(f); if (cv._off !== 0) { cv._off = 0; cv.style.display = ''; } } else if (cv._off !== 1) { cv._off = 1; cv.style.display = 'none'; }
       var fits = Math.min(1, stage.clientWidth / stage.clientHeight / (tall ? 9 / 16 : 16 / 9)), z = (fits + (1 - fits) * ease(f / 50)) * rise.z; cv.style.transform = z > 0.9999 ? 'none' : 'scale(' + z.toFixed(4) + ')';
       var o = 1 - ease((f - rise.f - 2) / 18); show(words, o, 'translate3d(0,' + ((1 - o) * 46).toFixed(1) + 'px,0)');
       // the first site is waiting behind the logo and comes through the gap
       var e = phone ? ease((f - 39) / 32) : ease((f - 37) / 27); jobs.forEach(function (j, i) { var d = i - pos; if (Math.abs(d) < 1) turn(rigs[i], d); place(rigs[i], says[i], d, i ? 1 : 0.1 + 0.9 * e); if (!i && p < A) { rigs[0].style.transform = 'translate3d(' + (phone ? 0 : (e - 1) * 21).toFixed(2) + 'vw,' + (phone ? (e - 1) * 22 : (1 - e) * 9).toFixed(2) + 'svh,0) ' + rigs[0].style.transform; rigs[0].style.opacity = ease((f - 37) / 7).toFixed(3); show(says[0], ease((f - (phone ? 63 : 56)) / (phone ? 7 : 14))); } else if (!i) rigs[0].style.opacity = 1; });
       // while a client is centre stage, their real page scrolls inside the screen
-      longs.forEach(function (im, i) { var g = clamp((s - i - 0.1) / 0.72, 0, 1); g = g * g * (3 - 2 * g); im.style.transform = 'translate3d(0,' + (-g * 47).toFixed(2) + '%,0)'; says[i].style.setProperty('--c', clamp(i || p >= A ? 1.45 - Math.abs(i - pos) * 3.2 : ease((f - 56) / 15), 0, 1).toFixed(3)); });
-      var d = C - pos, on = d < 0.985; next.style.visibility = on ? 'visible' : 'hidden'; next.style.pointerEvents = d < 0.1 ? 'auto' : 'none'; if (!on) rigN.style.visibility = sayN.style.visibility = procN.style.visibility = 'hidden'; if (on) { place(rigN, sayN, d, 1); sayN.style.setProperty('--c', clamp(1.45 - Math.abs(d) * 3.2, 0, 1).toFixed(3)); sayN.style.setProperty('--o', clamp(1 - Math.abs(d) * 2.7, 0, 1).toFixed(3)); show(procN, clamp(1 - d * 2.7, 0, 1)); }
+      longs.forEach(function (im, i) { if (s < i - 1 || s > i + 1.1) return; var g = clamp((s - i - 0.1) / 0.72, 0, 1); g = g * g * (3 - 2 * g); im.style.transform = 'translate3d(0,' + (-g * 47).toFixed(2) + '%,0)'; setv(says[i], '--c', clamp(i || p >= A ? 1.45 - Math.abs(i - pos) * 3.2 : ease((f - 56) / 15), 0, 1).toFixed(3)); });
+      var d = C - pos, on = d < 0.985; next.style.visibility = on ? 'visible' : 'hidden'; next.style.pointerEvents = d < 0.1 ? 'auto' : 'none'; if (!on) rigN.style.visibility = sayN.style.visibility = procN.style.visibility = 'hidden'; if (on) { place(rigN, sayN, d, 1); setv(sayN, '--c', clamp(1.45 - Math.abs(d) * 3.2, 0, 1).toFixed(3)); sayN.style.setProperty('--o', clamp(1 - Math.abs(d) * 2.7, 0, 1).toFixed(3)); show(procN, clamp(1 - d * 2.7, 0, 1)); }
       show(jump, Math.min(ease((f - 58) / 12), clamp((d - 0.62) * 2.7, 0, 1))); var at = Math.round(Math.min(pos, C - 1)); tabs.forEach(function (b, i) { b.classList.toggle('was', i < at); if (i === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); jump.style.setProperty('--f', clamp(s - at + 0.35, 0, 1).toFixed(3));
       // the room's light opens with the logo, follows the screen in front, and swings across as one leaves and the next arrives
       if (window.SLsky) { var sw = clamp(p / A, 0, 1), gone = s - k > 0.48 && k < C ? ease((s - k - 0.48) / 0.52) : 0; SLsky.x = phone ? 0.5 + Math.sin(gone * Math.PI) * 0.22 : 0.5 + 0.2 * ease(sw) - Math.sin(gone * Math.PI) * 0.42; SLsky.y = phone ? 0.5 + 0.12 * ease(sw) : 0.48; SLsky.p = 0.62 + 0.36 * ease(sw) - Math.sin(gone * Math.PI) * 0.25; SLsky.a = pos; }
       bar();
     };
-    window.SLdraw = draw; var woken = false, ready = function () { if (woken) return; woken = true; reel.classList.add('awake'); F.load(); draw(); }; draw(); var soon = function () { if (scrollY > 4) ready(); else { setTimeout(ready, 900); addEventListener('scroll', ready, { once: true, passive: true }); addEventListener('touchstart', ready, { once: true, passive: true }); } }; if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
+    window.SLdraw = draw; var woken = false, ready = function () { if (woken) return; woken = true; reel.classList.add('awake'); F.load(); draw(); setTimeout(function () { var q = $$('.job img, #rig img, .yours img'), one = function () { var i = q.shift(); if (!i) return; i.loading = 'eager'; var nx = function () { setTimeout(one, 30); }; if (i.decode) i.decode().then(nx, nx); else nx(); }; one(); }, phone ? 1200 : 250); }; draw(); var soon = function () { if (scrollY > 4) ready(); else { setTimeout(ready, 900); addEventListener('scroll', ready, { once: true, passive: true }); addEventListener('touchstart', ready, { once: true, passive: true }); } }; if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
     tabs.forEach(function (b, i) { b.onclick = function () { goto(i); }; });
     gs.to(now, { p: 1, ease: 'none', onUpdate: draw, scrollTrigger: { trigger: reel, start: 'top top', end: function () { return '+=' + run(); }, invalidateOnRefresh: true, scrub: LAG } });
     // the first look: the logo comes out of the dark, then the halves give a little, to say there's something behind it
@@ -210,13 +211,13 @@ addEventListener('scroll', bar, { passive: true }); bar();
     var mixn = function (a, b, k) { return a + (b - a) * k; }, pose = function (e, nat) {
       var k0 = G.w / G.W, k = mixn(k0, 1, e), hv = mixn(Math.min(G.H, G.h / k0), G.H, e), cx = mixn(G.x, G.X + G.W / 2, e), cy = mixn(G.y, G.top + G.H / 2, e);
       scr.style.transformOrigin = '50% ' + (hv / 2).toFixed(1) + 'px'; scr.style.clipPath = 'inset(0 0 ' + (G.H - hv).toFixed(1) + 'px 0 round 10px)';
-      scr.style.transform = 'translate3d(' + (cx - G.X - G.W / 2).toFixed(1) + 'px,' + (cy - nat - hv / 2).toFixed(1) + 'px,0) perspective(1500px) rotateY(' + (-11 * (1 - e)).toFixed(2) + 'deg) rotateX(' + (3 * (1 - e)).toFixed(2) + 'deg) scale(' + k.toFixed(4) + ')';
+      scr.style.transform = 'translate3d(' + (cx - G.X - G.W / 2).toFixed(1) + 'px,' + (cy - nat - hv / 2).toFixed(1) + 'px,0) ' + (lite() ? '' : 'perspective(1500px) rotateY(' + (-11 * (1 - e)).toFixed(2) + 'deg) rotateX(' + (3 * (1 - e)).toFixed(2) + 'deg) ') + 'scale(' + k.toFixed(4) + ')';
     };
     var gauge = function () {
       flow.forEach(function (f) { f.y = spot(f.e); f.h = f.e.offsetHeight; });
       if (!flyOn) return; var t = scr.style.transform, c = scr.style.clipPath; scr.style.transform = 'none'; scr.style.clipPath = 'none'; rigN.style.translate = 'none';
       var tilt = rigN.style.transform, was = rigN.dataset.step; rigN.classList.add('hush'); rigN.dataset.step = 3; rigN.style.transform = 'none'; var a = oScr.getBoundingClientRect(), st = stage.getBoundingClientRect(), n0 = $('.scr .nm span', rigN).getBoundingClientRect(); rigN.style.transform = tilt; rigN.dataset.step = was; void rigN.offsetWidth; rigN.classList.remove('hush');
-      G = { q: G.q, s0: reel.offsetTop + reel.offsetHeight - innerHeight, x: a.left + a.width / 2, y: a.top - st.top + a.height / 2, w: a.width, h: a.height, top: parseFloat(getComputedStyle(ys).top) || 84, W: scr.offsetWidth, H: scr.offsetHeight, X: ys.getBoundingClientRect().left }; G.s1 = spot($('.make')) - G.top; if (a.width) {
+      G = { q: G.q, near: G.near, s0: reel.offsetTop + reel.offsetHeight - innerHeight, x: a.left + a.width / 2, y: a.top - st.top + a.height / 2, w: a.width, h: a.height, top: parseFloat(getComputedStyle(ys).top) || 84, W: scr.offsetWidth, H: scr.offsetHeight, X: ys.getBoundingClientRect().left }; G.s1 = spot($('.make')) - G.top; if (a.width) {
         // line the two screens up by their lettering, so the change from one to the other can't be seen
         var n1 = n0, n2, n = 0; for (; n < 3; n++) { pose(0, ys.getBoundingClientRect().top); n2 = $('.hero .nm span', ys).getBoundingClientRect(); if (!n2.width) break; G.w *= n1.width / n2.width; pose(0, ys.getBoundingClientRect().top); n2 = $('.hero .nm span', ys).getBoundingClientRect(); G.x += n1.left + n1.width / 2 - n2.left - n2.width / 2; G.y += n1.top - st.top + n1.height / 2 - n2.top - n2.height / 2; }
       }
@@ -224,7 +225,7 @@ addEventListener('scroll', bar, { passive: true }); bar();
     };
     var seen = -1, move = function (force) {
       var y = scrollY, vh = innerHeight; if (y === seen && force !== true) return; seen = y;
-      if (flyOn && G.W && y > G.s0 && !(G.q > 0)) gauge();
+      if (flyOn && G.W && y > G.s0 - vh * 0.7 && !(G.q > 0) && !G.near) { gauge(); G.near = true; } else if (G.near && y < G.s0 - vh) G.near = false;
       if (flyOn && G.w) {
         var q = clamp((y - G.s0) / (G.s1 - G.s0), 0, 1), e = ease(clamp((q - 0.03) / 0.62, 0, 1)), inn = clamp(q / 0.02, 0, 1);
         pr.classList.toggle('flying', q < 1); scr.style.opacity = inn; scr.style.visibility = q > 0 ? '' : 'hidden';

@@ -276,4 +276,12 @@ main>section.price{padding-top:84px}.make{margin-top:0}.pick h2{font-size:clamp(
 details{margin-bottom:10px;padding-inline:clamp(18px,1.8vw,28px);border:0!important;border-radius:16px}
 @media (max-width:860px){.leaf.near{left:-3%;width:33%}[data-k=harbour] .leaf.near{left:-3%;width:21%}[data-k=derwent] .leaf.near{width:37%;left:-3%}.leaf.near{transform:translateZ(calc(30px + var(--z)*120px))}}
 @media (min-width:861px) and (max-width:1500px){.leaf.near{left:-3%}[data-k=harbour] .leaf.near{left:-2%}}
-div#sky{overflow:hidden}#sky img,#sky i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#sky i{background:var(--ink)}
+/* the front card keeps clear of the words */
+@media (min-width:861px){.leaf.near,[data-k=derwent] .leaf.near{left:0}[data-k=harbour] .leaf.near{left:1%}}
+.film.on .say,.film.on .ln>span{will-change:transform,opacity}
+/* no graphics card: layers slide instead of turning, and nothing has to be blurred or re-blended */
+.lite .rig,.lite .yours{perspective:none!important}.lite .rig :is(.turn,.scr,.ly),.lite .rig .turn,.lite .yours .ly{transform:none!important;transform-style:flat!important}.lite .leaf{transform:none!important}.lite .rig .ph{transform:translate3d(6%,0,0)!important}
+.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.lite header::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#080a14}
+.lite :is(.leaf,.scr,.ph,.incl>div,.b-free,details,#enquiry){box-shadow:0 0 0 1px rgba(160,178,240,.18)}
+header{will-change:transform}.lite .say .ln>span{will-change:auto}.lite .say .cut{--c:1}
+.leaf{outline:1px solid rgba(170,188,250,.28);outline-offset:-1px}
