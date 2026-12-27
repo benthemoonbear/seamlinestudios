@@ -11,7 +11,7 @@
   if (glide) document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'), to = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1)); if (!to || e.defaultPrevented) return; e.preventDefault(); history.pushState(null, '', a.hash); travel(to.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(to).scrollMarginTop) || 0)); });
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, ease = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   // the assistant loads once the page is ready, or the moment someone reaches for it
-  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271233'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
+  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271234'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
   addEventListener('load', function () { setTimeout(helper, 2500); }); ['pointerdown', 'keydown'].forEach(function (e) { addEventListener(e, helper, { once: true, passive: true }); });
 
   // out of focus by so many pixels, in steps of two so it's only redrawn when it shows. Slow computers just fade
@@ -175,6 +175,15 @@ if (rig !== rigN) { var g = d < 0 ? ease((a - 0.06) / 0.5) : ease((a - 0.1) / 0.
     PARTS.forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.textContent = a[0]; b.onclick = function () { still = false; ad.currentTime = a[1]; ad.play(); var r = $('.reel').getBoundingClientRect(); if (r.top < -r.height * 0.25 || r.bottom > innerHeight + r.height * 0.25) travel(scrollY + r.top - Math.max(64, (innerHeight - r.height) / 2)); }; parts.appendChild(b); });
     ad.addEventListener('timeupdate', function () { var t = ad.currentTime, on = -1; PARTS.forEach(function (a, i) { if (t >= a[1]) on = i; }); if (t > 36) on = -1; $$('button', parts).forEach(function (b, i) { b.classList.toggle('on', i === on); }); });
     snd.onclick = function () { loud = !loud; still = false; ad.muted = !loud; if (loud) ad.currentTime = 0; else quiet(); ad.play(); snd.textContent = loud ? 'Turn sound off' : 'Play with sound'; if (loud && window.slTrack) slTrack('advert_played'); };
+    // the same film from the top of the page: a small silent loop that opens the whole thing with sound, without moving the showcase
+    var fb = $('#film-b'), pl = $('#player'); if (fb && pl && pl.showModal) {
+      var peek = $('video', fb), play = function () { if (!calm && !pl.open && scrollY < innerHeight * 0.7 && !document.hidden) { var p = peek.play(); if (p) p.catch(function () { }); } else peek.pause(); };
+      fb.hidden = false; var ready = function () { setTimeout(function () { peek.src = '/video/film-loop.mp4'; play(); }, 1600); }; if (document.readyState === 'complete') ready(); else addEventListener('load', ready);
+      var near = true; addEventListener('scroll', function () { var n = scrollY < innerHeight * 0.7; if (n !== near) { near = n; play(); } }, { passive: true });
+      fb.onclick = function () { var v = document.createElement('video'); v.controls = true; v.playsInline = true; v.poster = ad.poster; v.innerHTML = ad.innerHTML; pl.appendChild(v); pl.showModal(); document.documentElement.style.overflow = 'hidden'; if (glide) glide.stop(); play(); v.play().catch(function () { }); v.onended = function () { pl.close(); }; if (window.slTrack) slTrack('film_opened'); };
+      pl.addEventListener('click', function (e) { if (e.target === pl || e.target.closest('.menu-x')) pl.close(); });
+      pl.addEventListener('close', function () { var v = $('video', pl); if (v) { v.pause(); v.remove(); } document.documentElement.style.overflow = ''; if (glide) glide.start(); play(); fb.focus({ preventScroll: true }); });
+    }
   }
 
   /* ---------- after the film ---------- */
