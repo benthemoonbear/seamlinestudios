@@ -261,25 +261,22 @@ main>section.price{padding-top:84px}.make{margin-top:0}.pick h2{font-size:clamp(
 @media (max-width:1900px){.after .ads-w{padding-right:140px}}
 .hush,.hush *{transition:none!important}
 /* ---------- richer: real pieces of each site stand round the screen ---------- */
-.job .pg img{height:auto;object-fit:fill;will-change:transform}.leaf{position:absolute;height:auto;border-radius:clamp(7px,.9vw,14px);box-shadow:0 0 0 1px rgba(160,178,240,.16),0 34px 60px -18px rgba(0,0,0,.8)}
-.leaf.near{width:36%;left:-8%;bottom:-13%;transform:translateZ(calc(90px + var(--z)*230px))}
-[data-k=harbour] .leaf.near{width:23%;left:-7%;bottom:-14%}[data-k=derwent] .leaf.near{width:40%}
+.job .pg img{height:auto;object-fit:fill;will-change:transform}
+
+
 @media (max-width:860px){.job .say h3{font-size:clamp(1.9rem,min(9.2vw,5.6svh),3.8rem)}}
 /* panels lit from above, like everything else in the room */
 .incl>div,.b-free,details,.contact form,#enquiry{background:linear-gradient(168deg,rgba(84,103,186,.42),rgba(26,33,74,.86) 34%,rgba(11,14,32,.94))!important;box-shadow:inset 0 1px 0 rgba(205,216,255,.34),inset 0 0 0 1px rgba(150,168,236,.09),0 40px 70px -34px rgba(0,0,0,.85)}
 .b-adds button{background:linear-gradient(168deg,rgba(76,94,172,.36),rgba(18,23,52,.78) 60%)!important;box-shadow:inset 0 1px 0 rgba(205,216,255,.24),inset 0 0 0 1px rgba(150,168,236,.07)}.b-adds button:hover{background:linear-gradient(168deg,rgba(96,116,204,.5),rgba(26,33,72,.85) 60%)!important}.b-adds [aria-pressed=true]{background:linear-gradient(168deg,#4a5fb8,#27336f 65%)!important;box-shadow:inset 0 1px 0 rgba(225,232,255,.5),inset 0 0 0 1.5px #8ea2ee}
 details{margin-bottom:10px;padding-inline:clamp(18px,1.8vw,28px);border:0!important;border-radius:16px}
-@media (max-width:860px){.leaf.near{left:-3%;width:33%}[data-k=harbour] .leaf.near{left:-3%;width:21%}[data-k=derwent] .leaf.near{width:37%;left:-3%}.leaf.near{transform:translateZ(calc(30px + var(--z)*120px))}}
-@media (min-width:861px) and (max-width:1500px){.leaf.near{left:-3%}[data-k=harbour] .leaf.near{left:-2%}}
 /* the front card keeps clear of the words */
-@media (min-width:861px){.leaf.near,[data-k=derwent] .leaf.near{left:0}[data-k=harbour] .leaf.near{left:1%}}
 .film.on .say{will-change:transform,opacity}
 /* no graphics card: layers slide instead of turning, and nothing has to be blurred or re-blended */
-.lite .rig,.lite .yours{perspective:none!important}.lite .rig :is(.turn,.scr,.ly),.lite .rig .turn,.lite .yours .ly{transform:none!important;transform-style:flat!important}.lite .leaf{transform:none!important}.lite .rig .ph{transform:translate3d(6%,0,0)!important}
+.lite .rig,.lite .yours{perspective:none!important}.lite .rig :is(.turn,.scr,.ly),.lite .rig .turn,.lite .yours .ly{transform:none!important;transform-style:flat!important}.lite .rig .ph{transform:translate3d(6%,0,0)!important}
 .lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.lite header::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#080a14}
-.lite :is(.leaf,.scr,.ph,.incl>div,.b-free,details,#enquiry){box-shadow:0 0 0 1px rgba(160,178,240,.18)}
+.lite :is(.scr,.ph,.incl>div,.b-free,details,#enquiry){box-shadow:0 0 0 1px rgba(160,178,240,.18)}
 header{will-change:transform}
-.leaf{outline:1px solid rgba(170,188,250,.28);outline-offset:-1px}
+
 #process button{display:flex;flex-direction:column;justify-content:flex-start}
 /* headings and the price stay whole */
 .amt::after{background:linear-gradient(180deg,#fff 22%,#c9d2f6 58%,#8c9ee6 88%)!important}
