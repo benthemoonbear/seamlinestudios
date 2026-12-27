@@ -96,7 +96,7 @@
     ben: ic('<path d="m21 3-9.500 18-2.500-7.500L2 11z"/><path d="M21 3 9 13.500"/>'),
     x: ic('<path d="M6 6l12 12M18 6 6 18"/>'), go: ic('<path d="M5 12h13M13 6l6 6-6 6"/>')
   };
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/assistant/assistant.css?v=271235'; document.head.appendChild(css);
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/assistant/assistant.css?v=271236'; document.head.appendChild(css);
   var root = document.createElement('div'); root.className = 'sa'; root.hidden = true;
   css.onload = function () { root.hidden = false; };
   root.innerHTML = '<button type="button" class="sa-launch" aria-expanded="false" aria-controls="sa-panel">' + I.chat + '<span></span></button>' +
