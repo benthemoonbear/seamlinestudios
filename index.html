@@ -209,7 +209,7 @@
 @font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(/fonts/poppins-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(/fonts/poppins-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 </style>
-<link rel="stylesheet" href="/site.css?v=271231">
+<link rel="stylesheet" href="/site.css?v=271232">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -249,16 +249,20 @@
         <div class="say">
           <h2>See it before you&nbsp;pay.</h2>
           <p class="big">I design your homepage first, for free. You only pay if you love it, from <span class="money" data-gbp="£195" data-usd="$295">£195</span>.</p>
-          <div class="try"><label for="biz">Try it: what's your business called?</label><input id="biz" type="text" maxlength="28" autocomplete="organization" spellcheck="false" placeholder="Type your name here">
-          <div class="kinds" role="group" aria-label="Kind of business"><button type="button" data-kind="cafe" aria-pressed="true">Café</button><button type="button" data-kind="trade" aria-pressed="false">Plumber</button><button type="button" data-kind="shop" aria-pressed="false">Shop</button></div></div>
-          <a class="btn w" href="#contact" data-enquiry="mockup">Get my free mock-up</a>
+          <form class="try" id="quick" action="/" method="POST" novalidate>
+            <input type="hidden" name="form-name" value="enquiry"><input type="hidden" name="project" value="A free homepage mock-up"><input type="hidden" name="details" id="q-details" value=""><p hidden><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+            <div class="inp"><label for="biz">Your business name</label><input id="biz" name="name" type="text" maxlength="60" autocomplete="organization" spellcheck="false" required aria-describedby="q-note"></div>
+            <div class="kinds" role="group" aria-label="What you do"><button type="button" data-kind="cafe" aria-pressed="false">Café</button><button type="button" data-kind="trade" aria-pressed="false">Trade</button><button type="button" data-kind="shop" aria-pressed="false">Shop</button><button type="button" data-kind="other" aria-pressed="false">Other</button></div>
+            <div class="go-row"><div class="inp"><label for="q-email">Your email</label><input id="q-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="q-note"></div><button class="btn w" type="submit">Get my free mock-up</button></div>
+            <p class="q-note" id="q-note" role="status"><span>I'll only use this to reply. <a href="/privacy">Privacy notice</a></span></p>
+          </form>
+          <div class="q-sent" id="q-sent" tabindex="-1" hidden><h3>Thanks. I've got it.</h3><p>I'll reply to <b id="q-to"></b> within two working days and ask for anything I need. Then I'll design your homepage.</p><p>There's nothing to pay unless you decide to go ahead.</p></div>
         </div>
         <div class="rig" id="rig" data-kind="cafe" data-step="0" aria-hidden="true"><div class="turn">
           <div class="scr"><div class="bar"><i></i><i></i><i></i><b></b></div><div class="pg">
             <div class="ly bg"></div><div class="ly nm"><span></span></div>
             <div class="ly pr"><img loading="lazy" class="cafe" src="/img/try/cafe.webp" alt="" width="1200" height="1200" decoding="async"><img loading="lazy" class="trade" src="/img/try/trade.webp" alt="" width="1920" height="1200" decoding="async"><img loading="lazy" class="shop" src="/img/try/shop.webp" alt="" width="1200" height="1200" decoding="async"></div>
             <div class="ly cp"><p class="top"><b></b><span></span></p><p class="tag"></p><p class="go2"></p></div>
-            <div class="ly br"><h4>Tell me about your business</h4><div class="fd"><b>Business name</b><span class="fx f-n"></span></div><div class="fd"><b>What you do</b><span class="fc"><i data-k="cafe">Café</i><i data-k="trade">Plumber</i><i data-k="shop">Shop</i></span></div><div class="fd"><b>What you want from it</b><span class="fx f-w"></span></div><span class="fs">Send to Ben</span></div>
           </div></div>
           <div class="ph"><div class="pg"><div class="ly bg"></div><div class="ly nm"><span></span></div><div class="ly pr"></div><div class="ly cp"><p class="top"><b></b><span>Menu</span></p><p class="tag"></p><p class="go2"></p></div></div></div>
         </div></div>
@@ -445,12 +449,12 @@ document.getElementById("yr").textContent = new Date().getFullYear();
   apply(guess(),false);
 })();
 </script>
-<script src="/vendor/gsap.min.js?v=271231" defer></script>
-<script src="/vendor/ScrollTrigger.min.js?v=271231" defer></script>
-<script src="/vendor/lenis.min.js?v=271231" defer></script>
-<script src="/track.js?v=271231" defer></script>
-<script src="/assistant/data.js?v=271231" defer></script>
-<script src="/sky.js?v=271231" defer></script>
-<script src="/site.js?v=271231" defer></script>
+<script src="/vendor/gsap.min.js?v=271232" defer></script>
+<script src="/vendor/ScrollTrigger.min.js?v=271232" defer></script>
+<script src="/vendor/lenis.min.js?v=271232" defer></script>
+<script src="/track.js?v=271232" defer></script>
+<script src="/assistant/data.js?v=271232" defer></script>
+<script src="/sky.js?v=271232" defer></script>
+<script src="/site.js?v=271232" defer></script>
 </body>
 </html>

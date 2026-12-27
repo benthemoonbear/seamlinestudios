@@ -11,7 +11,7 @@
   if (glide) document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'), to = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1)); if (!to || e.defaultPrevented) return; e.preventDefault(); history.pushState(null, '', a.hash); travel(to.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(to).scrollMarginTop) || 0)); });
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, ease = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   // the assistant loads once the page is ready, or the moment someone reaches for it
-  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271231'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
+  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271232'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
   addEventListener('load', function () { setTimeout(helper, 2500); }); ['pointerdown', 'keydown'].forEach(function (e) { addEventListener(e, helper, { once: true, passive: true }); });
 
   // out of focus by so many pixels, in steps of two so it's only redrawn when it shows. Slow computers just fade
@@ -88,7 +88,7 @@ if (rig !== rigN) { var g = d < 0 ? ease((a - 0.06) / 0.5) : ease((a - 0.1) / 0.
     window.SLdraw = draw; var woken = false, ready = function () { if (woken) return; woken = true; reel.classList.add('awake'); F.load(); draw(); var unpack = function () { var q = $$('.job img, #rig img, .yours img'), one = function () { var i = q.shift(); if (!i) return; i.loading = 'eager'; var nx = function () { setTimeout(one, 30); }; if (i.decode) i.decode().then(nx, nx); else nx(); }; one(); }; if (phone && scrollY < 5) addEventListener('scroll', function () { setTimeout(unpack, 200); }, { once: true, passive: true }); else setTimeout(unpack, 250); }; draw(); var soon = function () { if (scrollY > 4) ready(); else { setTimeout(ready, 900); addEventListener('scroll', ready, { once: true, passive: true }); addEventListener('touchstart', ready, { once: true, passive: true }); } }; if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
     tabs.forEach(function (b, i) { b.onclick = function () { goto(i); }; });
     // the places the run-through visits: each site settled, one going out of focus by degrees, and the offer
-    window.SLwarm = { steps: [0.75].concat([0.2, 0.62, 0.68, 0.72, 0.76, 0.8, 0.86, 1.2, 1.72, 2.2, 2.56, 2.64, 2.72, 2.8, 2.9, C].map(function (v) { return A + J * v; }), [0.3, 0.55, 0.8].map(function (v) { return A + J * C + HOLD * v; })), at: function (p) { stage.classList.add('warm'); var k = now.p, sky = window.SLsky && [SLsky.x, SLsky.y, SLsky.p, SLsky.a]; if (p > len && window.SLhold) SLhold((p - len) / HOLD); now.p = Math.min(1, p / len); draw(); now.p = k; F.frame(0); cv.style.display = ''; cv._off = 0; show(words, 1, 'none'); soft(words, 0); if (sky) { SLsky.x = sky[0]; SLsky.y = sky[1]; SLsky.p = sky[2]; SLsky.a = sky[3]; } }, end: function () { stage.classList.remove('warm'); if (window.SLhold && now.p < 1) SLhold(0); draw(); } };
+    window.SLwarm = { steps: [0.75].concat([0.2, 0.62, 0.68, 0.72, 0.76, 0.8, 0.86, 1.2, 1.72, 2.2, 2.56, 2.64, 2.72, 2.8, 2.9, C].map(function (v) { return A + J * v; }), [0.3, 0.55, 0.8].map(function (v) { return A + J * C + HOLD * v; })), at: function (p) { stage.classList.add('warm'); rigN.classList.add('hush'); var k = now.p, sky = window.SLsky && [SLsky.x, SLsky.y, SLsky.p, SLsky.a]; if (p > len && window.SLhold) SLhold((p - len) / HOLD); now.p = Math.min(1, p / len); draw(); now.p = k; F.frame(0); cv.style.display = ''; cv._off = 0; show(words, 1, 'none'); soft(words, 0); if (sky) { SLsky.x = sky[0]; SLsky.y = sky[1]; SLsky.p = sky[2]; SLsky.a = sky[3]; } }, end: function () { stage.classList.remove('warm'); if (window.SLhold && now.p < 1) SLhold(0); draw(); void rigN.offsetWidth; rigN.classList.remove('hush'); } };
     gs.to(now, { p: 1, ease: 'none', onUpdate: draw, scrollTrigger: { trigger: reel, start: 'top top', end: function () { return '+=' + run(); }, invalidateOnRefresh: true, scrub: phone ? 0.06 : true } });
     addEventListener('resize', draw);
     // then the screen holds while scrolling takes it from brief to launch
@@ -103,10 +103,11 @@ if (rig !== rigN) { var g = d < 0 ? ease((a - 0.06) / 0.5) : ease((a - 0.1) / 0.
   (function () {
     var rig = $('#rig'), pageKinds = $$('.yours,.ready').forEach(function (e) { e.dataset.kind = 'cafe'; }), biz = $('#biz'), list = $('#process'), steps = $$('button', list), kinds = $$('.kinds button'), T = [2100, 3000, 2600], timer, started = false, pen = document.createElement('canvas').getContext('2d');
     var K = {
-      cafe: { n: 'Your Café', f: 'TryCafe', w: [90, 24, 11], p: [84, 34], nav: 'Menu   Visit   Book', tag: 'Good coffee, fresh cake and a seat by the window.', go: 'See the menu', list: ['Menu', ['Flat white', 'Carrot cake', 'Cheese toastie', 'Pot of tea']], what: 'We\u2019re a café.', want: 'We want more people through the door.' },
-      trade: { n: 'Your Plumbers', f: 'TryTrade', w: [91, 23, 7.5], p: [84, 40], nav: 'Services   Areas   Call', tag: 'Heating and plumbing, fixed properly.', go: 'Get a quote', list: ['Services', ['Boiler service', 'Leaks and repairs', 'New bathrooms', 'Call-out']], what: 'We\u2019re plumbers.', want: 'We want more jobs, closer to home.' },
-      shop: { n: 'Your Shop', f: 'TryShop', w: [52, 29, 11], p: [84, 34], nav: 'Shop   About   Basket', tag: 'Handmade pieces for the home.', go: 'Shop the range', list: ['What we make', ['Vases', 'Bowls', 'Made to order', 'Gift sets']], what: 'We\u2019re a small shop.', want: 'We want to sell online.' } };
-    var kind = 'cafe', site = '';
+      cafe: { n: 'Your Café', f: 'TryCafe', w: [90, 24, 11], p: [84, 34], nav: 'Menu   Visit   Book', tag: 'Good coffee, fresh cake and a seat by the window.', go: 'See the menu', list: ['Menu', ['Flat white', 'Carrot cake', 'Cheese toastie', 'Pot of tea']] },
+      trade: { n: 'Your Plumbers', f: 'TryTrade', w: [91, 23, 7.5], p: [84, 40], nav: 'Services   Areas   Call', tag: 'Heating and plumbing, fixed properly.', go: 'Get a quote', list: ['Services', ['Boiler service', 'Leaks and repairs', 'New bathrooms', 'Call-out']] },
+      shop: { n: 'Your Shop', f: 'TryShop', w: [52, 29, 11], p: [84, 34], nav: 'Shop   About   Basket', tag: 'Handmade pieces for the home.', go: 'Shop the range', list: ['What we make', ['Vases', 'Bowls', 'Made to order', 'Gift sets']] },
+      other: { n: 'Your Business', f: 'TryCafe', w: [86, 40, 14], p: [84, 34], nav: 'About   Work   Contact', tag: 'What you do, said plainly.', go: 'Get in touch', list: ['What we do', ['First service', 'Second service', 'Made to order', 'Ask about anything']] } };
+    var kind = 'cafe', picked = '', site = '';
     // a name goes on one line or two, whichever lets it be bigger
     function fit(name, k, maxW, maxH, most) {
       pen.font = '100px ' + k.f; var tight = kind === 'trade' ? 0.995 : 0.94, lh = kind === 'trade' ? 1.06 : 0.98, w = function (t) { return pen.measureText(t).width / 100 * tight; }, best = { s: Math.min(maxW / w(name), maxH / lh), t: name }, parts = name.split(' ');
@@ -117,9 +118,9 @@ if (rig !== rigN) { var g = d < 0 ? ease((a - 0.06) / 0.5) : ease((a - 0.1) / 0.
     var hero = function (root, name, r, k, top) { var n = $('.nm span', root); n.textContent = r.t; n.style.setProperty('--fs', r.s.toFixed(2)); if (top) n.style.setProperty('--nt', top + 'cqw'); $('.top b', root).textContent = name; $('.tag', root).textContent = k.tag; $('.go2', root).textContent = k.go; };
     function paint() {
       var k = K[kind], name = biz.value.trim().replace(/\s+/g, ' ') || k.n, big = kind === 'trade' ? name.toUpperCase() : name, wide = fit(big, k, k.w[0], k.w[1]);
-      $$('[data-kind]:not(button)').forEach(function (e) { if (/^(cafe|trade|shop)$/.test(e.dataset.kind)) e.dataset.kind = kind; });
+      $$('[data-kind]:not(button)').forEach(function (e) { if (/^(cafe|trade|shop)$/.test(e.dataset.kind)) { e.dataset.kind = kind === 'other' ? 'cafe' : kind; e.toggleAttribute('data-other', kind === 'other'); } });
       hero($('.scr', rig), name, wide, k, k.w[2]); hero($('.ph', rig), name, fit(big, k, k.p[0], k.p[1]), k); mks.forEach(function (m) { hero(m, name, wide, k, k.w[2]); $('.top span', m).textContent = k.nav; });
-      $('.scr .top span', rig).textContent = k.nav; $('.f-n', rig).textContent = name; $('.f-n', rig).classList.toggle('typed', !!biz.value.trim()); $$('.fc i', rig).forEach(function (c) { c.className = c.dataset.k === kind ? 'on' : ''; }); $('.f-w', rig).textContent = k.want;
+      $('.scr .top span', rig).textContent = k.nav;
       var us = document.documentElement.dataset.region === 'us' || /region=us/.test(location.search); site = (name.toLowerCase().normalize('NFD').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '') || 'yourname') + (us ? '.com' : '.co.uk'); if (rig.dataset.step === '3') address(calm);
       $$('.mk-url').forEach(function (e) { e.textContent = site; }); $$('.mk-n').forEach(function (e) { e.textContent = name; }); $('.mk-sv').textContent = k.list[0]; $('.sv ul').innerHTML = k.list[1].map(function (x) { return '<li><span>' + x + '</span><i></i><b>' + (us ? '$' : '\u00a3') + '0.00</b></li>'; }).join(''); $('.b-logo').textContent = name.charAt(0).toUpperCase();
       if (window.SLfit) SLfit();
@@ -131,13 +132,28 @@ if (rig !== rigN) { var g = d < 0 ? ease((a - 0.06) / 0.5) : ease((a - 0.1) / 0.
       if (auto && n < 3) timer = setTimeout(function () { step(n + 1, true); }, T[n]);
     }
     steps.forEach(function (b, i) { b.onclick = function () { started = true; step(i); }; });
-    kinds.forEach(function (b) { b.onclick = function () { started = true; kind = b.dataset.kind; kinds.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); paint(); step(1, true); }; });
+    kinds.forEach(function (b) { b.onclick = function () { started = true; kind = picked = b.dataset.kind; kinds.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); paint(); step(1, true); }; });
     var was = 0; biz.addEventListener('input', function () { started = true; paint(); if (+rig.dataset.step < 2 || list.classList.contains('run')) step(2); if (!was++ && window.slTrack) slTrack('tried_a_name'); });
-    biz.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); biz.blur(); step(3); } });
     // scrolling moves it from brief to launch, until someone takes over
     window.SLhold = function (p) { if (started) return; var n = Math.min(3, Math.floor(p * 4)); if (n !== +rig.dataset.step) step(n); list.style.setProperty('--f', clamp(p * 4 - n, 0, 1).toFixed(3)); };
-    // whatever they typed goes along with the enquiry
-    window.SLpreview = function () { var n = biz.value.trim(); return n ? 'Business name: ' + n + ' (' + { cafe: 'café', trade: 'plumber', shop: 'shop' }[kind] + ')' : undefined; };
+    var KINDS = { cafe: 'café', trade: 'trade', shop: 'shop', other: 'something else' };
+    // whatever they typed goes along with the longer form too
+    window.SLpreview = function () { var n = biz.value.trim(); return n ? 'Business name: ' + n + (picked ? ' (' + KINDS[picked] + ')' : '') : undefined; };
+    // the real thing: this goes to the same inbox as the form at the foot of the page
+    var form = $('#quick'), mail = $('#q-email'), note = $('#q-note'), plain = note.innerHTML, btn = $('[type=submit]', form);
+    var say = function (t, e) { note.classList.toggle('bad', !!t && !!e); if (t) note.textContent = t; else note.innerHTML = plain; [biz, mail].forEach(function (x) { if (x === e) x.setAttribute('aria-invalid', 'true'); else x.removeAttribute('aria-invalid'); }); if (e) e.focus(); };
+    [biz, mail].forEach(function (x) { x.addEventListener('input', function () { if (x.getAttribute('aria-invalid')) say(''); }); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); if (btn.disabled) return;
+      if (!biz.value.trim()) return say('Please add your business name.', biz);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim())) return say('Please add an email like name@example.com.', mail);
+      started = true; $('#q-details').value = 'From "See it before you pay". Business: ' + biz.value.trim() + '. What they do: ' + (picked ? KINDS[picked] : 'not chosen') + '.';
+      btn.disabled = true; say('Sending\u2026');
+      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() }).then(function (a) {
+        if (!a.ok) throw 0; if (window.slTrack) slTrack('quick_enquiry_sent');
+        $('#q-to').textContent = mail.value.trim(); form.hidden = true; $('#q-sent').hidden = false; $('#q-sent').focus({ preventScroll: true }); step(3);
+      }).catch(function () { say("That didn't send. Please try again, or email ben@seamlinestudios.co.uk."); note.classList.add('bad'); }).then(function () { btn.disabled = false; });
+    });
     paint(); if (document.fonts) Promise.all(['cafe', 'trade', 'shop'].map(function (k) { return document.fonts.load('100px ' + K[k].f); })).then(paint).catch(function () { });
     if (!go || !reel.classList.contains('on')) { step(3); started = true; }
   })();
@@ -191,7 +207,7 @@ addEventListener('scroll', bar, { passive: true }); bar();
     var pr = $('#pricing'), ys = $('.yours'), scr = $('.scr', ys), oScr = $('.scr', rigN), oView = 0, G = {}, flyOn = reel.classList.contains('on');
     // everything else eases in from the floor of the room and drifts back as it goes, tied to the scroll, so nothing pops and nothing is cut off
     var flow = [], spot = function (e) { var y = 0; while (e) { y += e.offsetTop; e = e.offsetParent; } return y; };
-    [['.pick>h2,.pick>.big,.pick>.region,.b-adds button,.b-free'], ['.worth'], ['.incl > div', 0.06], ['.incl ~ p'], ['.about > .lit', 0, 1], ['.two p', 0.05], ['.faq h2'], ['details'], ['.c-say > *'], ['.c-grid > div:last-child']].concat(phone ? [['.ads-h'], ['.parts'], ['.ads-w > *']] : []).forEach(function (a) { $$(a[0]).forEach(function (e, n) { flow.push({ e: e, w: (a[1] || 0) * (n % 3), out: a[2], pick: !!e.closest('.pick'), o: -1 }); }); });
+    [['.pick>h2,.pick>.big,.pick>.region,.b-adds button,.b-free'], ['.worth'], ['.incl > div', 0.06], ['.incl ~ p'], ['.about > .lit', 0, 1], ['.two p', 0.05], ['.faq h2'], ['details'], ['.c-say > *'], ['.c-grid > div:last-child']].concat(phone ? [['.ads-h'], ['.parts'], ['.ads-w > *']] : []).forEach(function (a) { $$(a[0]).forEach(function (e, n) { flow.push({ e: e, w: (a[1] || 0) * (n % 3), out: a[2], pick: !!e.closest('.pick'), plain: e.tagName === 'BUTTON' || e.tagName === 'DETAILS', o: -1 }); }); });
     var mixn = function (a, b, k) { return a + (b - a) * k; }, pose = function (e, nat) {
       var k0 = G.w / G.W, k = mixn(k0, 1, e), hv = mixn(Math.min(G.H, G.h / k0), G.H, e), cx = mixn(G.x, G.X + G.W / 2, e), cy = mixn(G.y, G.top + G.H / 2, e);
       scr.style.transformOrigin = '50% ' + (hv / 2).toFixed(1) + 'px'; scr.style.clipPath = 'inset(0 0 ' + (G.H - hv).toFixed(1) + 'px 0 round 10px)';
@@ -221,7 +237,7 @@ addEventListener('scroll', bar, { passive: true }); bar();
       }
       flow.forEach(function (f) {
         var top = f.y - y, i = f.out ? 1 : clamp((vh * (1.02 - f.w) - top) / (vh * 0.27), 0, 1), o = clamp((top + f.h - (f.pick && phone && G.H ? G.top + G.H + 10 : 58)) / (f.pick && phone ? 60 : Math.min(vh * 0.2, 150)), 0, 1); if (f.e.contains(document.activeElement)) i = o = 1; i = i * (2 - i); if (f.pick && !phone && G.q < 1) i = Math.min(i, clamp((G.e - 0.8) / 0.2, 0, 1));
-        var v = Math.round(Math.min(i, o) * 100) / 100, d = Math.round((1 - i) * 74 + (1 - o) * 26); if (v === f.o && d === f.d) return; f.o = v; f.d = d; f.e.style.opacity = v === 1 ? '' : v; soft(f.e, (1 - v) * (phone ? 8 : 12)); f.e.style.translate = d ? '0 ' + d + 'px' : '';
+        var v = Math.round(Math.min(i, o) * 100) / 100, d = Math.round((1 - i) * 74 + (1 - o) * 26); if (v === f.o && d === f.d) return; f.o = v; f.d = d; f.e.style.opacity = v === 1 ? '' : v; if (!f.plain) soft(f.e, (1 - v) * (phone ? 8 : 12)); f.e.style.translate = d ? '0 ' + d + 'px' : '';
       });
     };
     gauge(); gs.ticker.add(move); ST.addEventListener('refresh', function () { gauge(); move(true); }); if (window.ResizeObserver) { var rz; new ResizeObserver(function () { clearTimeout(rz); rz = setTimeout(function () { gauge(); move(true); }, 120); }).observe($('main')); }
@@ -237,7 +253,7 @@ addEventListener('scroll', bar, { passive: true }); bar();
         removeEventListener('pointermove', rehearse); if (scrollY > 4 || !window.SLwarm || lite()) return;
         var box = document.createElement('main'), stop = false, q = SLwarm.steps.slice(), n = 0, end2 = function () { if (stop) return; stop = true; removeEventListener('scroll', end2); SLwarm.end(); box.remove(); };
         box.className = 'warm-box'; box.setAttribute('aria-hidden', 'true'); box.inert = true;
-        ['#pricing', '#ads', '#about', '#faq', '#contact', '.foot'].forEach(function (k) { var e = $(k); if (!e) return; e = e.cloneNode(true); $$('video,canvas,script', e).forEach(function (v) { v.remove(); }); $$('[name]', e).forEach(function (v) { v.removeAttribute('name'); }); $$('[style]', e).forEach(function (v) { v.style.opacity = ''; v.style.translate = ''; v.style.visibility = ''; }); $$('h2,p,button', e).forEach(function (v, i) { if (i % 3 === 0) v.style.opacity = 0.5; });
+        ['#pricing', '#ads', '#about', '#faq', '#contact', '.foot'].forEach(function (k) { var e = $(k); if (!e) return; e = e.cloneNode(true); $$('video,canvas,script', e).forEach(function (v) { v.remove(); }); $$('[name]', e).forEach(function (v) { v.removeAttribute('name'); }); $$('[style]', e).forEach(function (v) { v.style.opacity = ''; v.style.filter = ''; v.style.translate = ''; v.style.visibility = ''; }); $$('h2,p,button', e).forEach(function (v, i) { if (i % 2 === 0) { v.style.opacity = 0.5; v.style.filter = 'blur(' + (2 + i % 12) + 'px)'; } });
           if (k === '#pricing') { e.classList.add('flying'); var c = $('.yours .scr', e); if (c) { c.style.transform = 'perspective(1500px) rotateY(-5deg) rotateX(1deg) scale(.7)'; c.style.clipPath = 'inset(0 0 10px 0 round 10px)'; } } box.appendChild(e); });
         addEventListener('scroll', end2, { passive: true }); var parts = [].slice.call(box.children), y = 0;
         // one thing at a time, so even this is never felt

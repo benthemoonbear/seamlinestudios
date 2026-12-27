@@ -83,7 +83,7 @@ header nav a{white-space:nowrap;display:inline-flex;align-items:center;min-heigh
 .bar{display:flex;align-items:center;gap:7px;height:clamp(26px,2.5vw,38px);padding:0 14px}.bar i{width:9px;height:9px;border-radius:50%;background:#3b425e}.bar b{flex:0 1 46%;margin:0 auto;padding:.32em 1em;border-radius:99px;background:#1f2438;color:#dfe4f7;font:500 clamp(.62rem,.85vw,.86rem)/1.3 Poppins,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;min-height:1.95em}.rig[data-step="3"] .bar i{background:#7f8fcb}
 .pg{position:relative;aspect-ratio:16/10;container-type:inline-size;background:var(--bg);border-radius:0 0 10px 10px}
 .ly{position:absolute;inset:0;overflow:hidden;border-radius:inherit;transform:translateZ(var(--d,0px));transition:transform 1.2s var(--e),opacity .7s}
-.bg{background:var(--bg);transition:background-color .6s,transform 1.2s var(--e)}.nm{--d:calc(var(--z)*70px)}.pr{--d:calc(var(--z)*150px + 1px)}.cp{--d:calc(var(--z)*230px + 2px)}.br{--d:3px;background:#eef0f7;color:#0c0f1e;opacity:0}
+.bg{background:var(--bg);transition:background-color .6s,transform 1.2s var(--e)}.nm{--d:calc(var(--z)*70px)}.pr{--d:calc(var(--z)*150px + 1px)}.cp{--d:calc(var(--z)*230px + 2px)}
 .nm span{position:absolute;left:50%;top:var(--nt,10cqw);translate:-50% 0;width:max-content;text-align:center;white-space:pre;font-family:var(--ff);font-size:calc(var(--fs)*1cqw);line-height:var(--lh);letter-spacing:var(--ls,-.02em);color:var(--fc)}
 .pr img{position:absolute;height:auto;opacity:0;scale:.9;translate:0 7%;transition:opacity .5s,scale .9s var(--e),translate .9s var(--e)}
 .cp{color:var(--fc);font:500 1.75cqw/1.4 Poppins,sans-serif}.cp p{position:absolute;margin:0}.cp .top{left:4cqw;right:4cqw;top:2.6cqw;display:flex;justify-content:space-between}.cp .top b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}.cp .top span{white-space:pre}.cp .tag{left:4cqw;bottom:4.4cqw;max-width:24cqw;font-size:2.1cqw;line-height:1.35;text-wrap:balance}.cp .go2{right:4cqw;bottom:4.4cqw;padding:1.25cqw 2.6cqw;border-radius:99px;background:var(--fc);color:var(--bg);font-weight:600}
@@ -92,7 +92,7 @@ header nav a{white-space:nowrap;display:inline-flex;align-items:center;min-heigh
 img.cafe{width:56cqw;left:22cqw;top:13.5cqw}img.trade{width:100cqw;left:0;top:11cqw}img.shop{width:58cqw;left:44cqw;top:6cqw}
 .rig[data-kind=shop] .scr .nm span{left:4cqw;translate:0 0;text-align:left}
 /* brief, design, build, launch */
-.rig[data-step="0"]{--ry:-24deg;--rx:5deg}.rig[data-step="0"] .br{opacity:1}.rig[data-step="0"] .scr :is(.nm,.pr,.cp){opacity:0}
+.rig[data-step="0"]{--ry:-24deg;--rx:5deg}.rig[data-step="0"] .scr :is(.pr,.cp){opacity:0}
 .rig[data-step="1"]{--z:1;--ry:-36deg;--rx:13deg}.rig[data-step="2"]{--z:.16;--ry:-19deg;--rx:5deg}.rig[data-step="3"]{--z:.05;--ry:-9deg;--rx:2deg}
 .scr .nm{transition-delay:.05s}.scr .pr{transition-delay:.12s}.scr .cp{transition-delay:.19s}
 .ph{position:absolute;right:0;bottom:-5%;width:19%;padding:.55%;border-radius:clamp(12px,1.5vw,24px);background:#05060b;box-shadow:0 0 0 1.5px #39415f,0 34px 60px -14px rgba(0,0,0,.8);opacity:0;transform:translate3d(46%,14%,150px);transition:transform 1.2s var(--e),opacity .6s}
@@ -245,9 +245,6 @@ html{background:var(--ink)}body{background:none}#sky{position:fixed;z-index:-1;l
 @media (max-width:860px){.parts button{padding:0 15px;font-size:.95rem}.parts{padding-inline:0}.reel .btn{margin-top:16px}.q{margin-top:6px}.q p{font-size:1.06rem}.worth p{font-size:1.4rem}}
 
 /* the brief is a form, filled in as they type */
-.br{padding:5.2cqw 8cqw;color:#0f132a;font-family:Poppins,sans-serif;border-radius:0 0 10px 10px}.br h4{margin:0 0 3.2cqw;font:600 4.3cqw/1.1 Poppins,sans-serif;letter-spacing:-.04em}.fd{margin-bottom:2.5cqw}.fd>b{display:block;margin-bottom:1cqw;font:600 2.05cqw/1.2 Poppins,sans-serif;color:#3f4766}
-.fx{display:flex;align-items:center;min-height:7cqw;padding:1cqw 2.4cqw;border-radius:1.1cqw;background:#fff;box-shadow:inset 0 0 0 .22cqw #b9c1de;font:500 2.9cqw/1.35 Poppins,sans-serif;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}.f-n{box-shadow:inset 0 0 0 .4cqw #4a5daa}.f-n::after{content:"";width:.28cqw;height:3.4cqw;margin-left:.5cqw;background:#4a5daa;animation:caret 1.1s steps(1) infinite}@keyframes caret{50%{opacity:0}}.f-w{min-height:9.4cqw;align-items:flex-start;padding-top:1.7cqw}
-.fc{display:flex;gap:1.3cqw}.fc i{padding:1.25cqw 3cqw;border-radius:9cqw;background:#dde2f2;font:500 2.5cqw/1.3 Poppins,sans-serif;transition:background-color .3s,color .3s}.fc .on{background:#4a5daa;color:#fff}.fs{display:inline-block;padding:1.6cqw 4cqw;border-radius:9cqw;background:#0f132a;color:#fff;font:600 2.5cqw/1.3 Poppins,sans-serif}
 .rig[data-step="0"] .bar b{color:#dfe4f8}
 .grow.on .ads-h{top:clamp(76px,11.5svh,130px)}.grow.on .ads-h h2{font-size:clamp(2.6rem,min(5.6vw,10svh),5.4rem)}.grow.on .ads-h .big{margin-top:8px}
 @media (min-width:861px) and (max-width:1900px){.b-bar{bottom:88px}}
@@ -286,3 +283,17 @@ header{will-change:transform}
 /* the flat logo: the still picture and the drawn one sit in exactly the same place */
 .still{width:72vw;margin:22vh auto 0}.film.on .still{margin:0;width:72vw!important;height:auto;aspect-ratio:1433.2/178;top:47%;object-fit:fill}.film.on canvas{left:0;top:0;translate:none;width:100%;height:100%;aspect-ratio:auto}.close img{inset:0;margin:auto;width:72%;height:auto;object-fit:contain}
 @media (max-width:860px){.still{width:84vw}.film.on .still{width:84vw!important}.film.on canvas{width:100%!important;aspect-ratio:auto!important}.close img{width:84%}}
+/* the real form beside it: labels sit inside the fields, so it stays short */
+.try{max-width:560px}.inp{position:relative;min-width:0}.try .inp label{position:absolute;left:18px;top:9px;font:500 .82rem/1.2 Poppins,sans-serif;color:#4b5270;pointer-events:none}.try .inp input{max-width:none;width:100%;margin:0;min-height:62px;padding:24px 18px 8px;font-size:1.1rem}.try input[aria-invalid]{border-color:#ff9c8d}
+.kinds{margin:10px 0}.go-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.go-row .btn{min-height:62px;margin:0;padding-inline:24px;border-radius:12px;color:#0c0f1e;white-space:nowrap}.go-row .btn:disabled{opacity:.6}
+.q-note{margin:10px 0 0;min-height:1.5em;font-size:.95rem;line-height:1.5;color:#cdd3ee}.q-note.bad{color:#ffd0c9;font-weight:500}.q-note a{color:inherit}
+.q-sent{max-width:520px;outline:0}.q-sent h3{margin:0 0 .5em;font-size:clamp(1.6rem,2.3vw,2.3rem);line-height:1.1;letter-spacing:-.03em}.q-sent p{margin:0 0 .7em;color:#d5daee;font-size:1.1rem}.q-sent b{color:#fff;overflow-wrap:anywhere}
+[data-other]:is(.rig,.yours,.ready){--bg:#3f56b5!important;--fc:#fff!important}[data-other] .pr{visibility:hidden}
+/* the step bars and the tilting page each keep their own layer, so moving them redraws nothing else */
+#process button::after{will-change:transform}#process,.next .say{contain:layout style}
+@media (max-width:1180px) and (min-width:861px){.go-row{grid-template-columns:minmax(0,1fr)}.go-row .btn,.try .inp input{min-height:54px}}
+@media (min-width:861px) and (max-height:760px){.try .inp input,.go-row .btn{min-height:54px}.try .inp input{padding:20px 18px 5px}.try .inp label{top:7px}.next .big{margin:12px 0 14px}.q-note{margin-top:7px}}
+@media (max-width:860px){.try,.q-sent{max-width:none;grid-row:3}.try .inp input{min-height:56px;padding:22px 16px 6px}.try .inp label{left:16px;top:8px}.kinds{margin:8px 0;gap:6px}.kinds button{flex:1;padding:0 8px}.go-row{grid-template-columns:minmax(0,1fr);gap:8px}.go-row .btn{min-height:52px;width:100%}.q-note{margin-top:6px;font-size:.88rem;text-align:center}.film.on .next-in{grid-template-rows:auto minmax(0,1fr) auto auto}#process{grid-row:4;padding-bottom:0}#process span{display:none}.next .rig{width:min(94%,(100svh - 520px)*1.6)}.q-sent p{font-size:1rem}}
+@media (max-width:860px) and (max-height:720px){#process{display:none}.next .rig{width:min(94%,(100svh - 470px)*1.6)}}
+#quick:not([hidden]){display:block}.go-row .btn{padding-inline:20px}
+@media (max-width:860px){.next .rig{width:min(94%,(100svh - 478px)*1.6)}}@media (max-width:860px) and (max-height:720px){.next .rig{width:min(94%,(100svh - 446px)*1.6)}}
