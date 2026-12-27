@@ -11,7 +11,7 @@
   if (glide) document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'), to = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1)); if (!to || e.defaultPrevented) return; e.preventDefault(); history.pushState(null, '', a.hash); travel(to.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(to).scrollMarginTop) || 0)); });
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, ease = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   // the assistant loads once the page is ready, or the moment someone reaches for it
-  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271226'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
+  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271227'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
   addEventListener('load', function () { setTimeout(helper, 2500); }); ['pointerdown', 'keydown'].forEach(function (e) { addEventListener(e, helper, { once: true, passive: true }); });
 
   /* ---------- the menu on small screens ---------- */
@@ -33,7 +33,7 @@
 
   var tall = matchMedia('(max-width:860px) and (orientation:portrait)').matches;
   function film(cv, name, total, loop) {
-    var wide = loop || !tall, step = 1, KEEP = tall ? 7 : 13, count = Math.ceil(total / step), dir = '/film/' + name + (wide ? '-wide/' : '-tall/'), src = [], bmp = {}, x = cv.getContext('2d'), at = -1, want = 0, begun = false;
+    var wide = loop || !tall, step = 1, KEEP = tall ? 7 : 13, count = Math.ceil(total / step), dir = '/film/' + name + (wide ? '-wide/' : '-tall/'), src = [], bmp = {}, low = [], lq = [], lows = 0, x = cv.getContext('2d'), at = -1, want = 0, begun = false;
     var url = function (n) { var f = ('00' + (n * step + 1)).slice(-3); return (window.SLfilm && SLfilm[name + (wide ? '-wide/' : '-tall/') + f]) || dir + f + '.webp'; };
     // packed-in frames are unpacked here, because some previews refuse to fetch them; older browsers draw from a plain image
     var get = function (u) { if (u.slice(0, 5) !== 'data:') return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }); return new Promise(function (ok) { var t = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); ok(new Blob([a], { type: 'image/webp' })); }); };
@@ -43,21 +43,23 @@
     var order = []; [16, 8, 4, 2, 1].forEach(function (g) { for (var n = 0; n < count; n += g) if (order.indexOf(n) < 0) order.push(n); }); order.splice(1, 0, count - 1);
     var at0 = function (n) { return loop ? ((n % count) + count) % count : n; }, gap = function (a, b) { var d = Math.abs(a - b); return loop ? Math.min(d, count - d) : d; };
     function near(n) { for (var d = 0; d < count; d++) { if (src[at0(n - d)]) return at0(n - d); if (src[at0(n + d)]) return at0(n + d); } return -1; }
+    // every frame also keeps a small, already unpacked copy, so however fast it's scrolled the right one is there at once; the sharp one takes over as soon as it's ready
+    function small() { if (lows > 1 || !lq.length || !window.createImageBitmap) return; var gapTo = function (n) { return gap(n, want); }; lq.sort(function (a, b) { return gapTo(a) - gapTo(b); }); var n = lq.shift(); lows++; createImageBitmap(src[n], { resizeWidth: tall ? 324 : 800, resizeQuality: 'medium' }).then(function (b) { low[n] = b; if (n === want) draw(); }, function () { lq = []; }).then(function () { lows--; small(); }); small(); }
     // only the frames round the playhead stay decoded
     function keep(n) { Object.keys(bmp).forEach(function (k) { if (gap(+k, n) > KEEP) { if (bmp[k].close) bmp[k].close(); delete bmp[k]; } }); for (var d = 0; d <= (tall ? 5 : 9); d++) [at0(n + d), at0(n - d)].forEach(function (m) { if (src[m] && !bmp[m]) { bmp[m] = {}; decode(src[m]).then(function (b) { if (gap(m, want) > KEEP) { b.close(); delete bmp[m]; return; } bmp[m] = b; draw(); }, function () { delete bmp[m]; }); } }); }
     // while it moves, neighbouring frames melt into each other; when it stops, it settles on one clean frame
     var mix = 0, shown = '', rest, tick = 0, pace = 16, melt = !tall; // phones have every frame, so they need no melting; on a machine that can't keep up, frames go back to being shown whole
     function draw() {
-      var n = near(want); if (n < 0) return; var b = bmp[n];
-      if (!b || !b.width) { for (var d = 1; d < 10; d++) { var l = at0(n - d), g = at0(n + d); if (bmp[l] && bmp[l].width) { n = l; break; } if (bmp[g] && bmp[g].width) { n = g; break; } } b = bmp[n]; if (!b || !b.width) return; }
-      var o = n === want && mix ? bmp[at0(n + (mix > 0 ? 1 : -1))] : null, m = o && o.width ? Math.round(Math.abs(mix) * 32) / 32 : 0, key = n + '|' + (m ? mix > 0 : '') + m; if (key === shown) return; shown = key; at = n;
-      if (cv.width !== b.width) { cv.width = b.width; cv.height = b.height; }
-      x.globalAlpha = 1; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(b, 0, 0); if (m) { x.globalAlpha = m; x.drawImage(o, 0, 0); x.globalAlpha = 1; }
+      var n = near(want); if (n < 0) return; var pic = function (k) { return bmp[k] && bmp[k].width ? bmp[k] : low[k]; }, b = pic(n);
+      if (!b) { for (var d = 1; d < 12; d++) { var l = at0(n - d), g = at0(n + d); if (pic(l)) { n = l; break; } if (pic(g)) { n = g; break; } } b = pic(n); if (!b) return; }
+      var o = n === want && mix ? pic(at0(n + (mix > 0 ? 1 : -1))) : null, m = o ? Math.round(Math.abs(mix) * 32) / 32 : 0, key = n + '|' + (m ? mix > 0 : '') + m + '|' + b.width + '|' + (o ? o.width : ''); if (key === shown) return; shown = key; at = n;
+      var W = tall && !loop ? 810 : 1920, H = tall && !loop ? 1440 : 1080; if (cv.width !== W) { cv.width = W; cv.height = H; }
+      x.globalAlpha = 1; x.clearRect(0, 0, W, H); x.drawImage(b, 0, 0, W, H); if (m) { x.globalAlpha = m; x.drawImage(o, 0, 0, W, H); x.globalAlpha = 1; }
       if (!cv.classList.contains('in')) { cv.classList.add('in'); cv.previousElementSibling.style.visibility = 'hidden'; }
     }
     function go2(v) { var n = Math.round(v), p = want, t = performance.now(), dt = t - tick; tick = t; if (dt < 120) { pace += (dt - pace) * 0.06; if (pace > 25) melt = false; } mix = melt ? v - n : 0; if (!loop) n = clamp(n, 0, count - 1); want = at0(n); if (want !== p || at < 0) { var m = near(want); if (m >= 0) keep(m); } draw(); clearTimeout(rest); if (mix) rest = setTimeout(settle, 110); }
     function settle() { mix *= 0.72; if (Math.abs(mix) < 0.02) mix = 0; draw(); if (mix) rest = requestAnimationFrame(settle); }
-    function load() { if (begun) return; begun = true; var q = order.slice(), lane = function () { var n = q.shift(); if (n === undefined) return; get(url(n)).then(function (b) { src[n] = b; if (gap(n, want) < 17) { keep(near(want)); } }).catch(function () { }).then(lane); }; for (var i = 0; i < 5; i++) lane(); }
+    function load() { if (begun) return; begun = true; var q = order.slice(), lane = function () { var n = q.shift(); if (n === undefined) return; get(url(n)).then(function (b) { src[n] = b; if (gap(n, want) < 17) { keep(near(want)); } if (cv.id === 'screen') { lq.push(n); small(); } }).catch(function () { }).then(lane); }; for (var i = 0; i < 5; i++) lane(); }
     return { load: load, frame: function (n) { cancelAnimationFrame(rest); go2(n / step); } };
   }
   /* ---------- the stage: the metal logo opens on to the work, each client's site comes past, and then it's your turn ---------- */
@@ -95,7 +97,7 @@
     };
     window.SLdraw = draw; var woken = false, ready = function () { if (woken) return; woken = true; reel.classList.add('awake'); F.load(); draw(); var unpack = function () { var q = $$('.job img, #rig img, .yours img'), one = function () { var i = q.shift(); if (!i) return; i.loading = 'eager'; var nx = function () { setTimeout(one, 30); }; if (i.decode) i.decode().then(nx, nx); else nx(); }; one(); }; if (phone && scrollY < 5) addEventListener('scroll', function () { setTimeout(unpack, 200); }, { once: true, passive: true }); else setTimeout(unpack, 250); }; draw(); var soon = function () { if (scrollY > 4) ready(); else { setTimeout(ready, 900); addEventListener('scroll', ready, { once: true, passive: true }); addEventListener('touchstart', ready, { once: true, passive: true }); } }; if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
     tabs.forEach(function (b, i) { b.onclick = function () { goto(i); }; });
-    gs.to(now, { p: 1, ease: 'none', onUpdate: draw, scrollTrigger: { trigger: reel, start: 'top top', end: function () { return '+=' + run(); }, invalidateOnRefresh: true, scrub: LAG } });
+    gs.to(now, { p: 1, ease: 'none', onUpdate: draw, scrollTrigger: { trigger: reel, start: 'top top', end: function () { return '+=' + run(); }, invalidateOnRefresh: true, scrub: phone ? 0.06 : true } });
     addEventListener('resize', draw);
     // then the screen holds while scrolling takes it from brief to launch
     var hold = { p: 0 }; gs.to(hold, { p: 1, ease: 'none', onUpdate: function () { if (window.SLhold) SLhold(hold.p); }, scrollTrigger: { trigger: reel, start: function () { return 'top top-=' + run(); }, end: 'bottom bottom', invalidateOnRefresh: true, scrub: LAG } });
