@@ -262,8 +262,8 @@ main>section.price{padding-top:84px}.make{margin-top:0}.pick h2{font-size:clamp(
 .hush,.hush *{transition:none!important}
 /* ---------- richer: real pieces of each site stand round the screen ---------- */
 .job .pg img{height:auto;object-fit:fill;will-change:transform}.leaf{position:absolute;height:auto;border-radius:clamp(7px,.9vw,14px);box-shadow:0 0 0 1px rgba(160,178,240,.16),0 34px 60px -18px rgba(0,0,0,.8)}
-.leaf.far{width:36%;left:52%;top:-15%;transform:translateZ(calc(-90px - var(--z)*150px))}.leaf.near{width:36%;left:-8%;bottom:-13%;transform:translateZ(calc(90px + var(--z)*230px))}
-[data-k=harbour] .leaf.near{width:23%;left:-7%;bottom:-14%}[data-k=harbour] .leaf.far{width:46%;left:44%;top:-13%}[data-k=derwent] .leaf.near{width:40%}[data-k=derwent] .leaf.far{width:32%;left:58%;top:-20%}
+.leaf.near{width:36%;left:-8%;bottom:-13%;transform:translateZ(calc(90px + var(--z)*230px))}
+[data-k=harbour] .leaf.near{width:23%;left:-7%;bottom:-14%}[data-k=derwent] .leaf.near{width:40%}
 @media (max-width:860px){.job .say h3{font-size:clamp(1.9rem,min(9.2vw,5.6svh),3.8rem)}}
 /* panels lit from above, like everything else in the room */
 .incl>div,.b-free,details,.contact form,#enquiry{background:linear-gradient(168deg,rgba(84,103,186,.42),rgba(26,33,74,.86) 34%,rgba(11,14,32,.94))!important;box-shadow:inset 0 1px 0 rgba(205,216,255,.34),inset 0 0 0 1px rgba(150,168,236,.09),0 40px 70px -34px rgba(0,0,0,.85)}
