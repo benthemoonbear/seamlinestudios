@@ -45,7 +45,7 @@ header nav a{white-space:nowrap;display:inline-flex;align-items:center;min-heigh
 .film.on picture{position:absolute;inset:0;z-index:2;pointer-events:none}.film.on :is(.still,canvas){position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100vw,100vh*16/9);width:max(100vw,100svh*16/9);height:auto;aspect-ratio:16/9;max-width:none}
 .film.on canvas{display:block;visibility:hidden;z-index:2;pointer-events:none}.film.on canvas:not(.in){visibility:hidden!important}.film.on canvas.in{visibility:visible}
 .film.on .open{position:absolute;z-index:3;left:0;right:0;top:64%;padding:0 var(--pad)}
-@keyframes dawn{from{opacity:0}}.still{animation:dawn .95s .1s ease-out both}.film.on .room{animation:dawn 1.2s 1.75s ease-out both}.film.on h1{animation:dawn .9s 2.15s ease-out both}
+@keyframes dawn{from{opacity:0}}@keyframes focus{from{opacity:0;filter:blur(22px)}}.still{animation:focus 1.15s .1s cubic-bezier(.2,.6,.3,1) both}.film.on .room{animation:dawn 1.2s 1.75s ease-out both}.film.on h1{animation:focus 1s 2.05s cubic-bezier(.2,.6,.3,1) both}
 /* one client: words, their site on a screen, their phone, and something of theirs in front */
 .job{display:grid;grid-template-columns:minmax(0,4.5fr) minmax(0,7.5fr);gap:clamp(28px,4vw,80px);align-items:center;padding:60px var(--pad)}
 .film.on .job{position:absolute;inset:0;padding:96px var(--pad) clamp(130px,17svh,190px);pointer-events:none}.film.on .job :is(.rig,.say){visibility:hidden;will-change:transform}.film.on .job .go a{pointer-events:auto}
