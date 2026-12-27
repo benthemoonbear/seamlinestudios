@@ -64,3 +64,5 @@ footer.foot::before{display:none!important}
 .steps-flow div::before{content:none!important}main,#top{padding-top:0}.crumbs{padding-top:104px!important;margin-top:0!important}@media (max-width:720px){.crumbs{padding-top:96px!important}}
 .crumbs{display:block!important}.crumbs a{padding:0!important;margin:0!important}h1{text-wrap:balance}@media (max-width:720px){h1{max-width:none}}
 .foot .close{-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
+
+.foot .close img{inset:0;margin:auto;width:72%;height:auto;object-fit:contain}@media (max-width:860px){.foot .close img{width:84%}}

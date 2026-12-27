@@ -45,7 +45,7 @@ header nav a{white-space:nowrap;display:inline-flex;align-items:center;min-heigh
 .film.on picture{position:absolute;inset:0;z-index:2;pointer-events:none}.film.on :is(.still,canvas){position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100vw,100vh*16/9);width:max(100vw,100svh*16/9);height:auto;aspect-ratio:16/9;max-width:none}
 .film.on canvas{display:block;visibility:hidden;z-index:2;pointer-events:none}.film.on canvas:not(.in){visibility:hidden!important}.film.on canvas.in{visibility:visible}
 .film.on .open{position:absolute;z-index:3;left:0;right:0;top:64%;padding:0 var(--pad)}
-@keyframes dawn{from{opacity:0}}.film.on h1{animation:dawn 1.2s .7s ease-out both}
+@keyframes dawn{from{opacity:0}}.still{animation:dawn .95s .1s ease-out both}.film.on .room{animation:dawn 1.2s 1.75s ease-out both}.film.on h1{animation:dawn .9s 2.15s ease-out both}
 /* one client: words, their site on a screen, their phone, and something of theirs in front */
 .job{display:grid;grid-template-columns:minmax(0,4.5fr) minmax(0,7.5fr);gap:clamp(28px,4vw,80px);align-items:center;padding:60px var(--pad)}
 .film.on .job{position:absolute;inset:0;padding:96px var(--pad) clamp(130px,17svh,190px);pointer-events:none}.film.on .job :is(.rig,.say){visibility:hidden;will-change:transform}.film.on .job .go a{pointer-events:auto}
@@ -283,3 +283,6 @@ header{will-change:transform}
 /* the first picture is exactly the size of the moving logo that takes over from it */
 .film.on .still{width:100%!important}
 .warm :is(.job,#next,#jump){opacity:.011!important;pointer-events:none!important}.warm-box{position:fixed;inset:0;z-index:0;overflow:hidden;opacity:.011;pointer-events:none;contain:strict}.warm-box>*{position:absolute!important;top:0;left:0;right:0;margin:0!important}
+/* the flat logo: the still picture and the drawn one sit in exactly the same place */
+.still{width:72vw;margin:22vh auto 0}.film.on .still{margin:0;width:72vw!important;height:auto;aspect-ratio:1433.2/178;top:47%;object-fit:fill}.film.on canvas{left:0;top:0;translate:none;width:100%;height:100%;aspect-ratio:auto}.close img{inset:0;margin:auto;width:72%;height:auto;object-fit:contain}
+@media (max-width:860px){.still{width:84vw}.film.on .still{width:84vw!important}.film.on canvas{width:100%!important;aspect-ratio:auto!important}.close img{width:84%}}

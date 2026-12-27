@@ -60,17 +60,20 @@
     var a = i < 0 ? { y: stage.offsetTop + stage.offsetHeight - innerHeight, v: [S.x, S.y, S.p] } : spots[i], b = spots[i + 1], len = b ? Math.min(innerHeight * 0.9, b.y - a.y) : 1, k = b ? Math.max(0, Math.min(1, (y - (b.y - len)) / len)) : 0; k = k * k * (3 - 2 * k);
     return [0, 1, 2].map(function (n) { return b ? a.v[n] + (b.v[n] - a.v[n]) * k : a.v[n]; }).concat(Math.sin(k * Math.PI));
   }
+  // the room starts dark. Once the logo has faded in, the stage light comes on: quickly at first, then settling. Scrolling brings it straight up
+  var lamp = calm || scrollY > 4 ? 1 : 0, struck = 0;
+  function light(t) { if (lamp === 1) return; if (!struck) { if (scrollY > 4) struck = t - 260; else if (t > 1750 && (gl || (pics && pics.m))) struck = t; else return; } lamp = 1 - Math.exp(-(t - struck) / 420); if (lamp > 0.995) lamp = 1; }
   function frame(t) {
     if (!on) return; requestAnimationFrame(frame); if (document.hidden || t - last < (still > 40 && gl ? 45 : 5)) return;
     var dt = t - last; last = t; if (!S.lite && !small && stage && scrollY > 4 && scrollY < stage.offsetTop + stage.offsetHeight && dt < 250 && Math.abs(scrollY - y0) > 1) { tm = tm * 0.95 + (dt > 22 ? 1 : 0) * 0.05; if (++tn > (gl ? 45 : 16) && tm > (gl ? 0.6 : 0.42)) lighten(); } y0 = scrollY; var g = aim(), mv = 0; for (var n = 0; n < 4; n++) { var dd = (g[n] - now[n]) * Math.min(1, dt / 190); now[n] += dd; mv += Math.abs(dd); }
     for (n = 0; n < 3; n++) { dd = (S.film[n] - film[n]) * Math.min(1, dt / 260); film[n] += dd; mv += Math.abs(dd); }
-    still = mv < 0.0006 ? still + 1 : 0; if (still > 40 && (small || calm || !gl)) return; // phones rest when the page does
+    light(t); still = mv < 0.0006 && lamp === 1 ? still + 1 : 0; if (still > 40 && (small || calm || !gl)) return; // phones rest when the page does
     paint(t); if (gl && ++seen > 40 && dt < 70) { slow += (dt - slow) * 0.05; if (slow > 30 && still < 40 && scale > 0.6) { scale *= 0.7; slow = 16; seen = 0; measure(); paint(t); } }
   }
   function paint(t) { if (!gl) {
-      if (!pics || !pics.m || !pics.m.c) return; var x = Math.max(-1, Math.min(1, (now[0] - 0.5) / 0.2)), o = pics[x < 0 ? 'l' : 'r'], q = Math.round(Math.abs(x) * 24) / 24, dk = Math.round(Math.max(0, (0.95 - now[2]) * 0.75) * 24) / 24, id = [x < 0, q, dk, cv.width, cv.height, !!o].join(); if (id === step) return; step = id;
+      if (!pics || !pics.m || !pics.m.c) return; var x = Math.max(-1, Math.min(1, (now[0] - 0.5) / 0.2)), o = pics[x < 0 ? 'l' : 'r'], q = Math.round(Math.abs(x) * 24) / 24, dk = Math.max(0, (0.95 - now[2]) * 0.75), dk = Math.round((1 - (1 - dk) * lamp) * 60) / 60, id = [x < 0, q, dk, cv.width, cv.height, !!o].join(); if (id === step) return; step = id;
       wctx.globalAlpha = 1; if (!(q === 1 && o)) wctx.drawImage(pics.m.c, 0, 0); if (q && o && o.c) { wctx.globalAlpha = q; wctx.drawImage(o.c, 0, 0); } if (dk) { wctx.globalAlpha = dk; wctx.fillStyle = '#06070d'; wctx.fillRect(0, 0, cv.width, cv.height); } return;
-    } gl.uniform2f(U.r, cv.width, cv.height); gl.uniform2f(U.q, now[0], now[1]); gl.uniform1f(U.t, calm ? 0 : t / 1000); gl.uniform1f(U.p, now[2]); gl.uniform1f(U.s, now[3]); gl.uniform3f(U.f, film[0], film[1], film[2]); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    } gl.uniform2f(U.r, cv.width, cv.height); gl.uniform2f(U.q, now[0], now[1]); gl.uniform1f(U.t, calm ? 0 : t / 1000); gl.uniform1f(U.p, now[2] * lamp); gl.uniform1f(U.s, now[3]); gl.uniform3f(U.f, film[0], film[1], film[2]); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   S.measure = measure;
   var start = function () { if (on) return; on = true; if (!gl) flat(); measure(); now = aim(); paint(0); if (gl) document.documentElement.classList.add('lit'); requestAnimationFrame(frame); };
   var w = innerWidth; addEventListener('resize', function () { if (small && innerWidth === w) return; w = innerWidth; measure(); if (on) paint(performance.now()); still = 0; }); addEventListener('load', function () { setTimeout(function () { if (on) { measure(); paint(performance.now()); } }, 1500); });
