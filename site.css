@@ -280,3 +280,5 @@ header{will-change:transform}
 #process button{display:flex;flex-direction:column;justify-content:flex-start}
 /* headings and the price stay whole */
 .amt::after{background:linear-gradient(180deg,#fff 22%,#c9d2f6 58%,#8c9ee6 88%)!important}
+/* the first picture is exactly the size of the moving logo that takes over from it */
+.film.on .still{width:100%!important}

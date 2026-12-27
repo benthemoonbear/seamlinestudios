@@ -96,11 +96,6 @@
     window.SLdraw = draw; var woken = false, ready = function () { if (woken) return; woken = true; reel.classList.add('awake'); F.load(); draw(); var unpack = function () { var q = $$('.job img, #rig img, .yours img'), one = function () { var i = q.shift(); if (!i) return; i.loading = 'eager'; var nx = function () { setTimeout(one, 30); }; if (i.decode) i.decode().then(nx, nx); else nx(); }; one(); }; if (phone && scrollY < 5) addEventListener('scroll', function () { setTimeout(unpack, 200); }, { once: true, passive: true }); else setTimeout(unpack, 250); }; draw(); var soon = function () { if (scrollY > 4) ready(); else { setTimeout(ready, 900); addEventListener('scroll', ready, { once: true, passive: true }); addEventListener('touchstart', ready, { once: true, passive: true }); } }; if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
     tabs.forEach(function (b, i) { b.onclick = function () { goto(i); }; });
     gs.to(now, { p: 1, ease: 'none', onUpdate: draw, scrollTrigger: { trigger: reel, start: 'top top', end: function () { return '+=' + run(); }, invalidateOnRefresh: true, scrub: LAG } });
-    // the first look: the logo comes out of the dark, then the halves give a little, to say there's something behind it
-    if (scrollY < 40) {
-      gs.from(rise, { z: 0.94, duration: 2.2, ease: 'power3.out', onUpdate: draw });
-      gs.to(rise, { f: 13, duration: 1, delay: 3, ease: 'power2.inOut', yoyo: true, repeat: 1, onUpdate: function () { if (scrollY > 4) { this.kill(); gs.to(rise, { f: 0, duration: 0.3, onUpdate: draw }); } else draw(); } });
-    }
     addEventListener('resize', draw);
     // then the screen holds while scrolling takes it from brief to launch
     var hold = { p: 0 }; gs.to(hold, { p: 1, ease: 'none', onUpdate: function () { if (window.SLhold) SLhold(hold.p); }, scrollTrigger: { trigger: reel, start: function () { return 'top top-=' + run(); }, end: 'bottom bottom', invalidateOnRefresh: true, scrub: LAG } });
