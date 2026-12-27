@@ -11,7 +11,7 @@
   if (!gl) S.weak = true;
   // a browser that owns up to having no graphics card gets the lighter page at once; one that only blocks 3D is timed while the logo opens, and keeps the full page if it's quick enough
   S.lite = false; var root = document.documentElement, lighten = function () { S.lite = true; root.classList.add('lite'); }, tm = 0, tn = 0;
-  if (!gl) { try { var g2 = window.OffscreenCanvas && new OffscreenCanvas(1, 1).getContext('webgl'); if (g2 && !able(g2)) lighten(); } catch (e) { } }
+  if (!gl && !small) { try { var g2 = window.OffscreenCanvas && new OffscreenCanvas(1, 1).getContext('webgl'); if (g2 && !able(g2)) lighten(); } catch (e) { } }
   var V = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', F = [
     'precision highp float;uniform vec2 r,q;uniform float t,p,s;uniform vec3 f;',
     'float h(float n){return fract(sin(n*127.1)*43758.5453);}float n1(float x){float i=floor(x),u=fract(x);u=u*u*(3.-2.*u);return mix(h(i),h(i+1.),u);}',

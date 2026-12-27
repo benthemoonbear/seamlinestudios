@@ -285,3 +285,4 @@ details{margin-bottom:10px;padding-inline:clamp(18px,1.8vw,28px);border:0!import
 .lite :is(.leaf,.scr,.ph,.incl>div,.b-free,details,#enquiry){box-shadow:0 0 0 1px rgba(160,178,240,.18)}
 header{will-change:transform}.lite .say .ln>span{will-change:auto}.lite .say .cut{--c:1}
 .leaf{outline:1px solid rgba(170,188,250,.28);outline-offset:-1px}
+#process button{display:flex;flex-direction:column;justify-content:flex-start}
