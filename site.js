@@ -11,7 +11,7 @@
   if (glide) document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'), to = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1)); if (!to || e.defaultPrevented) return; e.preventDefault(); history.pushState(null, '', a.hash); travel(to.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(to).scrollMarginTop) || 0)); });
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, ease = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   // the assistant loads once the page is ready, or the moment someone reaches for it
-  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271230'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
+  var asked, helper = function () { return asked || (asked = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/assistant/assistant.js?v=271231'; s.onload = ok; s.onerror = no; document.body.appendChild(s); })); };
   addEventListener('load', function () { setTimeout(helper, 2500); }); ['pointerdown', 'keydown'].forEach(function (e) { addEventListener(e, helper, { once: true, passive: true }); });
 
   // out of focus by so many pixels, in steps of two so it's only redrawn when it shows. Slow computers just fade
