@@ -83,6 +83,11 @@
   status = 200
 
 [[redirects]]
+  from = "/3d-video"
+  to = "/3d-video.html"
+  status = 200
+
+[[redirects]]
   from = "/website-redesign"
   to = "/website-redesign.html"
   status = 200

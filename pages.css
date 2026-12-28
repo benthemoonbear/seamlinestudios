@@ -66,3 +66,6 @@ footer.foot::before{display:none!important}
 .foot .close{-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
 
 .foot .close img{inset:0;margin:auto;width:72%;height:auto;object-fit:contain}@media (max-width:860px){.foot .close img{width:84%}}
+/* no blur on the fade-ins: animating it can crash Safari on iPhones */
+.rise,.rise.pre{filter:none!important;transition:transform 1.1s var(--ease),opacity 1.1s var(--ease)!important}
+@media (prefers-reduced-motion:reduce){.rise,.rise.pre{transition:none!important}}
